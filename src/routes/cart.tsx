@@ -44,12 +44,12 @@ function CartPage() {
       .insert({ ...form, user_id: session.user.id, total, payment_method: "cash_on_delivery" })
       .select("id")
       .single();
-    if (error || !order) { setBusy(false); return toast.error(error?.message ?? "Error"); }
+    if (error || !order) { setBusy(false); return void toast.error(error?.message ?? "Error"); }
     const { error: e2 } = await supabase.from("order_items").insert(
       cart.map((c) => ({ order_id: order.id, product_id: c.id, name: c.name_el, price: c.price, quantity: c.quantity })),
     );
     setBusy(false);
-    if (e2) return toast.error(e2.message);
+    if (e2) return void toast.error(e2.message);
     await supabase.from("profiles").update({ full_name: form.full_name, phone: form.phone, address: form.address, city: form.city, postal_code: form.postal_code }).eq("id", session.user.id);
     clearCart();
     toast.success(t("Η παραγγελία καταχωρήθηκε!", "Order placed!"));
