@@ -62,7 +62,7 @@ function OrdersAdmin() {
 
   async function setStatus(id: string, status: string) {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["admin-orders"] });
   }
 
@@ -112,7 +112,7 @@ function ProductsAdmin() {
     const { id, ...rest } = editing;
     const payload = { ...rest, price: Number(rest.price), stock: Number(rest.stock) };
     const { error } = id ? await supabase.from("products").update(payload).eq("id", id) : await supabase.from("products").insert(payload);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     toast.success(t("Αποθηκεύτηκε", "Saved"));
     setEditing(null);
     qc.invalidateQueries({ queryKey: ["products"] });
@@ -120,7 +120,7 @@ function ProductsAdmin() {
   async function remove(id: string) {
     if (!confirm(t("Διαγραφή προϊόντος;", "Delete product?"))) return;
     const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) return void toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["products"] });
   }
 
