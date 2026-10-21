@@ -1,0 +1,112 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useApp, euro } from "@/lib/app-state";
+
+export const Route = createFileRoute("/cart")({
+  head: () => ({
+    meta: [
+      { title: "Καλάθι — Φαρμακείο Πόπη Μυλωνά" },
+      { name: "description", content: "Το καλάθι αγορών σας και ολοκλήρωση παραγγελίας." },
+      { property: "og:title", content: "Καλάθι — Φαρμακείο Πόπη Μυλωνά" },
+      { property: "og:description", content: "Ολοκληρώστε την παραγγελία σας." },
+    ],
+  }),
+  component: CartPage,
+});
+
+function CartPage() {
+  const { t, lang, cart, setQty, clearCart, session } = useApp();
+  const navigate = useNavigate();
+  const total = cart.reduce((s, c) => s + c.price * c.quantity, 0);
+  const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "", postal_code: "", notes: "" });
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    supabase.from("profiles").select("*").eq("id", session.user.id).maybeSingle().then(({ data }) => {
+      if (data) setForm((f) => ({ ...f, full_name: data.full_name ?? "", phone: data.phone ?? "", address: data.address ?? "", city: data.city ?? "", postal_code: data.postal_code ?? "" }));
+    });
+  }, [session?.user.id]);
+
+  async function placeOrder(e: React.FormEvent) {
+    e.preventDefault();
+    if (!session) return;
+    setBusy(true);
+    const { data: order, error } = await supabase
+      .from("orders")
+      .insert({ ...form, user_id: session.user.id, total, payment_method: "cash_on_delivery" })
+      .select("id")
+      .single();
+    if (error || !order) { setBusy(false); return toast.error(error?.message ?? "Error"); }
+    const { error: e2 } = await supabase.from("order_items").insert(
+      cart.map((c) => ({ order_id: order.id, product_id: c.id, name: c.name_el, price: c.price, quantity: c.quantity })),
+    );
+    setBusy(false);
+    if (e2) return toast.error(e2.message);
+    await supabase.from("profiles").update({ full_name: form.full_name, phone: form.phone, address: form.address, city: form.city, postal_code: form.postal_code }).eq("id", session.user.id);
+    clearCart();
+    toast.success(t("Η παραγγελία καταχωρήθηκε!", "Order placed!"));
+    navigate({ to: "/orders" });
+  }
+
+  if (cart.length === 0)
+    return (
+      <div className="mx-auto max-w-md px-4 py-24 text-center">
+        <h1 className="text-3xl">{t("Το καλάθι είναι άδειο", "Your cart is empty")}</h1>
+        <Button asChild className="mt-6"><Link to="/">{t("Συνέχεια αγορών", "Continue shopping")}</Link></Button>
+      </div>
+    );
+
+  return (
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-[1fr_400px]">
+      <div>
+        <h1 className="text-3xl">{t("Καλάθι", "Cart")}</h1>
+        <ul className="mt-6 divide-y rounded-2xl border bg-card">
+          {cart.map((c) => (
+            <li key={c.id} className="flex items-center gap-4 p-4">
+              {c.image && <img src={c.image} alt="" className="size-16 rounded-xl object-cover" />}
+              <div className="flex-1">
+                <div className="font-semibold">{lang === "el" ? c.name_el : c.name}</div>
+                <div className="text-sm text-muted-foreground">{euro(c.price)}</div>
+              </div>
+              <Input type="number" min={1} className="w-20" value={c.quantity} onChange={(e) => setQty(c.id, Number(e.target.value))} />
+              <div className="w-20 text-right font-semibold">{euro(c.price * c.quantity)}</div>
+              <Button variant="ghost" size="icon" onClick={() => setQty(c.id, 0)}><Trash2 /></Button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="h-fit rounded-2xl border bg-card p-6 shadow-soft">
+        <div className="flex justify-between text-lg"><span>{t("Σύνολο", "Total")}</span><span className="font-serif text-2xl text-primary">{euro(total)}</span></div>
+        {!session ? (
+          <div className="mt-6 space-y-3">
+            <p className="text-sm text-muted-foreground">{t("Συνδεθείτε για να ολοκληρώσετε την παραγγελία.", "Sign in to complete your order.")}</p>
+            <Button asChild className="w-full"><Link to="/auth">{t("Σύνδεση / Εγγραφή", "Sign in / Sign up")}</Link></Button>
+          </div>
+        ) : (
+          <form onSubmit={placeOrder} className="mt-6 space-y-3">
+            {([
+              ["full_name", t("Ονοματεπώνυμο", "Full name")],
+              ["phone", t("Τηλέφωνο", "Phone")],
+              ["address", t("Διεύθυνση", "Address")],
+              ["city", t("Πόλη", "City")],
+              ["postal_code", t("Τ.Κ.", "Postal code")],
+            ] as const).map(([k, label]) => (
+              <div key={k}><Label>{label}</Label><Input required={k !== "postal_code" && k !== "city"} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>
+            ))}
+            <div><Label>{t("Σημειώσεις", "Notes")}</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+            <p className="rounded-xl bg-secondary p-3 text-sm">{t("Πληρωμή με αντικαταβολή. Η online πληρωμή με κάρτα έρχεται σύντομα.", "Pay on delivery. Online card payment coming soon.")}</p>
+            <Button type="submit" className="w-full" size="lg" disabled={busy}>{t("Ολοκλήρωση παραγγελίας", "Place order")}</Button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
