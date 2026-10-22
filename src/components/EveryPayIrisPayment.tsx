@@ -13,7 +13,7 @@ export function EveryPayIrisPayment({ total, email, createSession }: { total: nu
   const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   const container = useRef<HTMLDivElement>(null);
-  const publicKey = import.meta.env.VITE_EVERYPAY_PUBLIC_KEY as string | undefined;
+  const publicKey = import.meta.env['VITE_EVERYPAY_PUBLIC_KEY'] as string | undefined;
 
   useEffect(() => {
     let active = true;
