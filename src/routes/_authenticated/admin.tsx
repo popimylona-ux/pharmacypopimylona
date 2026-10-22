@@ -81,10 +81,17 @@ function OrdersAdmin() {
               <div className="text-sm text-muted-foreground">{o.address}{o.city ? `, ${o.city}` : ""} {o.postal_code}</div>
               <div className="text-xs text-muted-foreground">#{o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString("el-GR")}</div>
             </div>
-            <Select value={o.status} onValueChange={(v) => setStatus(o.id, v)}>
-              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-              <SelectContent>{ORDER_STATUSES.map((s) => <SelectItem key={s.key} value={s.key}>{lang === "el" ? s.el : s.en}</SelectItem>)}</SelectContent>
-            </Select>
+            <div className="flex flex-col gap-2">
+              <Select value={o.status} onValueChange={(v) => setStatus(o.id, v)}>
+                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                <SelectContent>{ORDER_STATUSES.map((s) => <SelectItem key={s.key} value={s.key}>{lang === "el" ? s.el : s.en}</SelectItem>)}</SelectContent>
+              </Select>
+              <Label className="text-xs text-muted-foreground">{t("Εκτιμώμενη παράδοση", "Estimated delivery")}</Label>
+              <Input type="date" className="w-44" defaultValue={o.estimated_delivery ?? ""} onChange={async (e) => {
+                const { error } = await supabase.from("orders").update({ estimated_delivery: e.target.value || null }).eq("id", o.id);
+                if (error) toast.error(error.message); else { toast.success(t("Αποθηκεύτηκε", "Saved")); qc.invalidateQueries({ queryKey: ["admin-orders"] }); }
+              }} />
+            </div>
           </div>
           <ul className="mt-3 text-sm">{o.order_items.map((i) => <li key={i.id}>{i.quantity}× {i.name} — {euro(Number(i.price) * i.quantity)}</li>)}</ul>
           {o.notes && <p className="mt-2 text-sm italic text-muted-foreground">“{o.notes}”</p>}

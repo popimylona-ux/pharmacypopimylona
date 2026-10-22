@@ -27,6 +27,22 @@ function Orders() {
       return data;
     },
   });
+  const fmt = (d: string) => new Date(d).toLocaleDateString(lang === "el" ? "el-GR" : "en-GB", { weekday: "short", day: "numeric", month: "long" });
+  function Tracking({ status }: { status: string }) {
+    if (status === "cancelled") return <p className="mt-4 text-sm font-medium text-destructive">{t("Η παραγγελία ακυρώθηκε", "Order cancelled")}</p>;
+    const steps = ORDER_STATUSES.filter((s) => s.key !== "cancelled");
+    const idx = steps.findIndex((s) => s.key === status);
+    return (
+      <ol className="mt-4 grid grid-cols-4 gap-1">
+        {steps.map((s, i) => (
+          <li key={s.key} className="text-center text-xs">
+            <div className={`mx-auto mb-1 h-2 rounded-full ${i <= idx ? "bg-primary" : "bg-muted"}`} />
+            <span className={i <= idx ? "font-medium text-foreground" : "text-muted-foreground"}>{lang === "el" ? s.el : s.en}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  }
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-3xl">{t("Οι παραγγελίες μου", "My orders")}</h1>
@@ -40,6 +56,11 @@ function Orders() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-sm text-muted-foreground">#{o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString(lang === "el" ? "el-GR" : "en-GB")}</div>
                 <Badge variant="secondary">{st ? (lang === "el" ? st.el : st.en) : o.status}</Badge>
+              </div>
+              <Tracking status={o.status} />
+              <div className="mt-4 grid gap-2 rounded-xl bg-muted/50 p-3 text-sm sm:grid-cols-2">
+                <div><div className="text-xs text-muted-foreground">{t("Εκτιμώμενη άφιξη", "Estimated arrival")}</div><div className="font-medium">{o.estimated_delivery ? fmt(o.estimated_delivery) : t("Θα ενημερωθείτε σύντομα", "To be confirmed")}</div></div>
+                <div><div className="text-xs text-muted-foreground">{t("Ημερομηνία παράδοσης", "Delivery date")}</div><div className="font-medium">{o.delivered_at ? fmt(o.delivered_at) : "—"}</div></div>
               </div>
               <ul className="mt-3 space-y-1 text-sm">
                 {o.order_items.map((i) => <li key={i.id} className="flex justify-between"><span>{i.quantity}× {i.name}</span><span>{euro(Number(i.price) * i.quantity)}</span></li>)}
