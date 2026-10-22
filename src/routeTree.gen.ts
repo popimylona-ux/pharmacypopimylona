@@ -18,6 +18,8 @@ import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as PaymentFailureRouteImport } from './routes/payment.failure'
+import { Route as PaymentSuccessRouteImport } from './routes/payment.success'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as AuthenticatedChatIndexRouteImport } from './routes/_authenticated/chat.index'
 import { Route as AuthenticatedChatThreadIdRouteImport } from './routes/_authenticated/chat.$threadId'
@@ -66,6 +68,16 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentFailureRoute = PaymentFailureRouteImport.update({
+  id: '/payment/failure',
+  path: '/payment/failure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
+  id: '/payment/success',
+  path: '/payment/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -92,6 +104,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/api/chat': typeof ApiChatRoute
+  '/payment/failure': typeof PaymentFailureRoute
+  '/payment/success': typeof PaymentSuccessRoute
   '/product/$id': typeof ProductIdRoute
   '/chat/$threadId': typeof AuthenticatedChatThreadIdRoute
   '/chat/': typeof AuthenticatedChatIndexRoute
@@ -105,6 +119,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/orders': typeof AuthenticatedOrdersRoute
   '/api/chat': typeof ApiChatRoute
+  '/payment/failure': typeof PaymentFailureRoute
+  '/payment/success': typeof PaymentSuccessRoute
   '/product/$id': typeof ProductIdRoute
   '/chat/$threadId': typeof AuthenticatedChatThreadIdRoute
   '/chat': typeof AuthenticatedChatIndexRoute
@@ -120,6 +136,8 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
   '/api/chat': typeof ApiChatRoute
+  '/payment/failure': typeof PaymentFailureRoute
+  '/payment/success': typeof PaymentSuccessRoute
   '/product/$id': typeof ProductIdRoute
   '/_authenticated/chat/$threadId': typeof AuthenticatedChatThreadIdRoute
   '/_authenticated/chat/': typeof AuthenticatedChatIndexRoute
@@ -135,6 +153,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/orders'
     | '/api/chat'
+    | '/payment/failure'
+    | '/payment/success'
     | '/product/$id'
     | '/chat/$threadId'
     | '/chat/'
@@ -148,6 +168,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/orders'
     | '/api/chat'
+    | '/payment/failure'
+    | '/payment/success'
     | '/product/$id'
     | '/chat/$threadId'
     | '/chat'
@@ -162,6 +184,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/orders'
     | '/api/chat'
+    | '/payment/failure'
+    | '/payment/success'
     | '/product/$id'
     | '/_authenticated/chat/$threadId'
     | '/_authenticated/chat/'
@@ -174,6 +198,8 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiChatRoute: typeof ApiChatRoute
+  PaymentFailureRoute: typeof PaymentFailureRoute
+  PaymentSuccessRoute: typeof PaymentSuccessRoute
   ProductIdRoute: typeof ProductIdRoute
 }
 
@@ -242,6 +268,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment/failure': {
+      id: '/payment/failure'
+      path: '/payment/failure'
+      fullPath: '/payment/failure'
+      preLoaderRoute: typeof PaymentFailureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment/success': {
+      id: '/payment/success'
+      path: '/payment/success'
+      fullPath: '/payment/success'
+      preLoaderRoute: typeof PaymentSuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -292,6 +332,8 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiChatRoute: ApiChatRoute,
+  PaymentFailureRoute: PaymentFailureRoute,
+  PaymentSuccessRoute: PaymentSuccessRoute,
   ProductIdRoute: ProductIdRoute,
 }
 export const routeTree = rootRouteImport
