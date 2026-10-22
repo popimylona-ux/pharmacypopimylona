@@ -39,8 +39,12 @@ function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else if (mode === "up") {
-        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name } } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name } } });
         if (error) throw error;
+        if (data.user && data.user.identities?.length === 0) {
+          toast.error(t("Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε (π.χ. με Google) ή πατήστε «Ξέχασα τον κωδικό».", "An account with this email already exists. Sign in (e.g. with Google) or use 'Forgot password'."), { duration: 10000 });
+          return;
+        }
         toast.success(t("Ελέγξτε το email σας για επιβεβαίωση.", "Check your email to confirm."));
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
