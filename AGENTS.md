@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep EveryPay SDK loading and callback parsing in the browser-safe payment adapter, with checkout mounting the form and dedicated payment result routes; importing routes must remain SSR-safe.
+- IRIS session signatures must come from an authenticated merchant server service injected into the payment form; never fabricate a signature or equate a frontend token with a charged order.
