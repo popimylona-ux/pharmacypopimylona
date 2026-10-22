@@ -123,6 +123,8 @@ export type Database = {
           address: string
           city: string | null
           created_at: string
+          delivered_at: string | null
+          estimated_delivery: string | null
           full_name: string
           id: string
           notes: string | null
@@ -137,6 +139,8 @@ export type Database = {
           address: string
           city?: string | null
           created_at?: string
+          delivered_at?: string | null
+          estimated_delivery?: string | null
           full_name: string
           id?: string
           notes?: string | null
@@ -151,6 +155,8 @@ export type Database = {
           address?: string
           city?: string | null
           created_at?: string
+          delivered_at?: string | null
+          estimated_delivery?: string | null
           full_name?: string
           id?: string
           notes?: string | null
