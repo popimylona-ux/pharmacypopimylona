@@ -11,3 +11,4 @@
 
 - Keep EveryPay SDK loading and callback parsing in the browser-safe payment adapter, with checkout mounting the form and dedicated payment result routes; importing routes must remain SSR-safe.
 - IRIS session signatures must come from an authenticated merchant server service injected into the payment form; never fabricate a signature or equate a frontend token with a charged order.
+- PayPal sandbox: the Client ID is publishable (VITE_PAYPAL_CLIENT_ID); the secret stays server-only (PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET) and orders are created only through the authenticated createPayPalOrder server function; browser approval is not a captured charge.
