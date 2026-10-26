@@ -66,7 +66,9 @@ describe("PayPal checkout", () => {
     expect(navigate).toHaveBeenCalledWith({ to: "/payment/failure" });
   });
 
-  it("shows the unconfigured state without a client id", async () => {
+  it("shows the unconfigured state when the buttons are not eligible", async () => {
+    const Buttons = vi.fn(() => ({ isEligible: () => false, render: vi.fn() }));
+    (window as unknown as { paypal?: unknown }).paypal = { Buttons };
     render(<PayPalPayment total={12.34} />);
     await waitFor(() => expect(document.body.textContent).toContain("PayPal is not available yet"));
   });
