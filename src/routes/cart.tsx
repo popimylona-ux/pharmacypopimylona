@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { EveryPayIrisPayment } from "@/components/EveryPayIrisPayment";
+import { PayPalPayment } from "@/components/PayPalPayment";
 import { useApp, euro } from "@/lib/app-state";
 
 export const Route = createFileRoute("/cart")({
@@ -31,8 +32,9 @@ function CartPage() {
   const total = cart.reduce((s, c) => s + c.price * c.quantity, 0);
   const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "", postal_code: "", notes: "" });
   const [busy, setBusy] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "iris">("cash_on_delivery");
+  const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "iris" | "paypal">("cash_on_delivery");
   const [irisStarted, setIrisStarted] = useState(false);
+  const [paypalStarted, setPaypalStarted] = useState(false);
 
   useEffect(() => {
     if (!session) return;
@@ -45,6 +47,7 @@ function CartPage() {
     e.preventDefault();
     if (!session) return;
     if (paymentMethod === "iris") { setIrisStarted(true); return; }
+    if (paymentMethod === "paypal") { setPaypalStarted(true); return; }
     setBusy(true);
     const { data: order, error } = await supabase
       .from("orders")
@@ -111,12 +114,19 @@ function CartPage() {
             <div><Label>{t("Σημειώσεις", "Notes")}</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <fieldset className="space-y-3 border-t pt-4">
               <legend className="text-sm font-semibold">{t("Τρόπος πληρωμής", "Payment method")}</legend>
-              <RadioGroup value={paymentMethod} onValueChange={(value) => { if (value === "iris" || value === "cash_on_delivery") { setPaymentMethod(value); setIrisStarted(false); } }}>
+              <RadioGroup value={paymentMethod} onValueChange={(value) => { if (value === "iris" || value === "cash_on_delivery" || value === "paypal") { setPaymentMethod(value); setIrisStarted(false); setPaypalStarted(false); } }}>
                 <div className="flex items-center gap-2"><RadioGroupItem value="cash_on_delivery" id="payment-cash" /><Label htmlFor="payment-cash">{t("Αντικαταβολή", "Pay on delivery")}</Label></div>
                 <div className="flex items-center gap-2"><RadioGroupItem value="iris" id="payment-iris" /><Label htmlFor="payment-iris">{t("IRIS μέσω EveryPay (δοκιμαστικό)", "IRIS via EveryPay (test)")}</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">{t("PayPal ή κάρτα (δοκιμαστικό)", "PayPal or card (test)")}</Label></div>
               </RadioGroup>
             </fieldset>
-            {paymentMethod === "iris" && irisStarted ? <EveryPayIrisPayment total={total} email={session.user.email ?? ""} /> : <Button type="submit" className="w-full" size="lg" disabled={busy}>{paymentMethod === "iris" ? t("Συνέχεια με IRIS", "Continue with IRIS") : t("Ολοκλήρωση παραγγελίας", "Place order")}</Button>}
+            {paymentMethod === "iris" && irisStarted ? (
+              <EveryPayIrisPayment total={total} email={session.user.email ?? ""} />
+            ) : paymentMethod === "paypal" && paypalStarted ? (
+              <PayPalPayment total={total} />
+            ) : (
+              <Button type="submit" className="w-full" size="lg" disabled={busy}>{paymentMethod === "iris" ? t("Συνέχεια με IRIS", "Continue with IRIS") : paymentMethod === "paypal" ? t("Συνέχεια με PayPal", "Continue with PayPal") : t("Ολοκλήρωση παραγγελίας", "Place order")}</Button>
+            )}
           </form>
         )}
       </div>
