@@ -10,10 +10,23 @@ import { createPayPalOrder } from "@/lib/paypal.functions";
 // Renders the official PayPal buttons (PayPal wallet + card). Order creation
 // goes through the authenticated merchant server service; browser approval is
 // an authorization, not a captured charge or a placed order.
-export function PayPalPayment({ total }: { total: number }) {
+type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string };
+
+export function PayPalPayment({
+  total,
+  items = [],
+  shipping,
+  onPaid,
+}: {
+  total: number;
+  items?: { id: string; quantity: number }[];
+  shipping?: Shipping;
+  onPaid?: () => void;
+}) {
   const { t } = useApp();
   const navigate = useNavigate();
   const createOrder = useServerFn(createPayPalOrder);
+  const captureOrder = useServerFn(capturePayPalOrder);
   const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   const container = useRef<HTMLDivElement>(null);
@@ -36,15 +49,15 @@ export function PayPalPayment({ total }: { total: number }) {
         }
         const buttons = paypal.Buttons({
           createOrder: async () => {
-            const { orderId } = await createOrder({ data: { amount: Math.round(total * 100) } });
+            const { orderId } = await createOrder({ data: { items } });
             return orderId;
           },
-          onApprove: () => {
+          onApprove: async (approval?: { orderID?: string }) => {
             try {
-              sessionStorage.setItem(
-                PAYPAL_RESULT_KEY,
-                JSON.stringify({ status: "authorized", amount: Math.round(total * 100), sandbox: true }),
-              );
+              if (!approval?.orderID || !shipping) throw new Error("missing");
+              const result = await captureOrder({ data: { paypalOrderId: approval.orderID, items, shipping } });
+              sessionStorage.setItem(PAYPAL_RESULT_KEY, JSON.stringify({ status: "authorized", amount: result.amount, sandbox: true }));
+              onPaid?.();
             } catch {
               void navigate({ to: "/payment/failure" });
               return;

@@ -123,7 +123,7 @@ function CartPage() {
             {paymentMethod === "iris" && irisStarted ? (
               <EveryPayIrisPayment total={total} email={session.user.email ?? ""} />
             ) : paymentMethod === "paypal" && paypalStarted ? (
-              <PayPalPayment total={total} />
+              <PayPalPayment total={total} items={cart.map((c) => ({ id: c.id, quantity: c.quantity }))} shipping={form} onPaid={clearCart} />
             ) : (
               <Button type="submit" className="w-full" size="lg" disabled={busy}>{paymentMethod === "iris" ? t("Συνέχεια με IRIS", "Continue with IRIS") : paymentMethod === "paypal" ? t("Συνέχεια με PayPal", "Continue with PayPal") : t("Ολοκλήρωση παραγγελίας", "Place order")}</Button>
             )}
