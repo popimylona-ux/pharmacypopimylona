@@ -1,17 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { PAYPAL_API_BASE, PAYPAL_CLIENT_ID } from "@/lib/paypal-config";
+import { verifyPayPalCapture, type PayPalOrderResponse } from "@/lib/paypal-verification";
 
 // Sandbox API. The PayPal secret is read inside the handler only — it must
 // never reach the browser bundle.
-const PAYPAL_API_BASE = "https://api-m.sandbox.paypal.com";
 
 type CartLine = { id: string; quantity: number };
 type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string };
 
-async function paypalAccessToken(): Promise<string> {
-  const clientId = process.env["PAYPAL_CLIENT_ID"];
-  const secret = process.env["PAYPAL_CLIENT_SECRET"];
+async function paypalAccessToken(clientId: string | undefined, secret: string | undefined): Promise<string> {
   if (!clientId || !secret) throw new Error("PayPal is not configured");
+  if (clientId !== PAYPAL_CLIENT_ID) throw new Error("PayPal Live credentials must be updated");
   const res = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
     method: "POST",
     headers: {
