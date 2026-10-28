@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/chat/")({
       { name: "description", content: "Ρωτήστε τον ψηφιακό φαρμακοποιό μας για προϊόντα και συμβουλές." },
       { property: "og:title", content: "AI Φαρμακοποιός" },
       { property: "og:description", content: "Ρωτήστε τον ψηφιακό φαρμακοποιό μας." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ChatHome,

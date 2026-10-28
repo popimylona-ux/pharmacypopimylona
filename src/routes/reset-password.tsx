@@ -12,6 +12,8 @@ export const Route = createFileRoute("/reset-password")({
       { name: "description", content: "Ορίστε νέο κωδικό πρόσβασης." },
       { property: "og:title", content: "Νέος κωδικός" },
       { property: "og:description", content: "Ορίστε νέο κωδικό πρόσβασης." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Reset,

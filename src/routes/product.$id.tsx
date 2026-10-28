@@ -15,10 +15,13 @@ export const Route = createFileRoute("/product/$id")({
   },
   head: ({ loaderData }) => ({
     meta: [
-      { title: loaderData ? `${loaderData.name_el} — Φαρμακείο Πόπη Μυλωνά` : "Προϊόν" },
+      { title: loaderData ? `${loaderData.name_el} — Φαρμακείο Πόπη Μυλωνά` : "Προϊόν — Φαρμακείο Πόπη Μυλωνά" },
       { name: "description", content: loaderData?.description_el || "Προϊόν φαρμακείου" },
-      { property: "og:title", content: loaderData?.name_el ?? "Προϊόν" },
+      { property: "og:title", content: `${loaderData?.name_el ?? "Προϊόν"} — Φαρμακείο Πόπη Μυλωνά` },
       { property: "og:description", content: loaderData?.description_el || "Προϊόν φαρμακείου" },
+      ...(loaderData?.image?.startsWith("https://") ? [{ property: "og:image", content: loaderData.image }, { name: "twitter:image", content: loaderData.image }] : []),
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   notFoundComponent: () => <div className="p-16 text-center">Το προϊόν δεν βρέθηκε. <Link to="/" className="text-primary underline">Αρχική</Link></div>,

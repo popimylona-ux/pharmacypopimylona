@@ -16,10 +16,12 @@ import { useApp } from "@/lib/app-state";
 export const Route = createFileRoute("/_authenticated/chat/$threadId")({
   head: () => ({
     meta: [
-      { title: "Συνομιλία — AI Φαρμακοποιός" },
+      { title: "Συνομιλία — Φαρμακείο Πόπη Μυλωνά" },
       { name: "description", content: "Συνομιλία με τον ψηφιακό φαρμακοποιό." },
-      { property: "og:title", content: "AI Φαρμακοποιός" },
+      { property: "og:title", content: "Συνομιλία — Φαρμακείο Πόπη Μυλωνά" },
       { property: "og:description", content: "Συνομιλία με τον ψηφιακό φαρμακοποιό." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ThreadPage,
