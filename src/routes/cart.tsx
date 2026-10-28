@@ -117,7 +117,7 @@ function CartPage() {
               <RadioGroup value={paymentMethod} onValueChange={(value) => { if (value === "iris" || value === "cash_on_delivery" || value === "paypal") { setPaymentMethod(value); setIrisStarted(false); setPaypalStarted(false); } }}>
                 <div className="flex items-center gap-2"><RadioGroupItem value="cash_on_delivery" id="payment-cash" /><Label htmlFor="payment-cash">{t("Αντικαταβολή", "Pay on delivery")}</Label></div>
                 <div className="flex items-center gap-2"><RadioGroupItem value="iris" id="payment-iris" /><Label htmlFor="payment-iris">{t("IRIS μέσω EveryPay (δοκιμαστικό)", "IRIS via EveryPay (test)")}</Label></div>
-                <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">{t("PayPal ή κάρτα (δοκιμαστικό)", "PayPal or card (test)")}</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">{t("PayPal ή κάρτα", "PayPal or card")}</Label></div>
               </RadioGroup>
             </fieldset>
             {paymentMethod === "iris" && irisStarted ? (

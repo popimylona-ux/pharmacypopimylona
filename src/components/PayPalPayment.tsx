@@ -5,7 +5,8 @@ import { AlertCircle, LoaderCircle } from "lucide-react";
 import { useApp, euro } from "@/lib/app-state";
 import { Button } from "@/components/ui/button";
 import { PAYPAL_RESULT_KEY, loadPayPal, paypalSdkUrl } from "@/lib/paypal";
-import { createPayPalOrder } from "@/lib/paypal.functions";
+import { createPayPalOrder, capturePayPalOrder } from "@/lib/paypal.functions";
+import { PAYPAL_CLIENT_ID } from "@/lib/paypal-config";
 
 // Renders the official PayPal buttons (PayPal wallet + card). Order creation
 // goes through the authenticated merchant server service; browser approval is
@@ -30,7 +31,9 @@ export function PayPalPayment({
   const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
   const container = useRef<HTMLDivElement>(null);
-  const clientId = import.meta.env["VITE_PAYPAL_CLIENT_ID"] as string | undefined;
+  const clientId = PAYPAL_CLIENT_ID;
+  const latest = useRef({ items, shipping, onPaid });
+  latest.current = { items, shipping, onPaid };
 
   useEffect(() => {
     let active = true;
@@ -49,15 +52,17 @@ export function PayPalPayment({
         }
         const buttons = paypal.Buttons({
           createOrder: async () => {
-            const { orderId } = await createOrder({ data: { items } });
+            const current = latest.current;
+            if (!current.shipping) throw new Error("Missing shipping details");
+            const { orderId } = await createOrder({ data: { items: current.items, shipping: current.shipping } });
             return orderId;
           },
           onApprove: async (approval?: { orderID?: string }) => {
             try {
-              if (!approval?.orderID || !shipping) throw new Error("missing");
-              const result = await captureOrder({ data: { paypalOrderId: approval.orderID, items, shipping } });
-              sessionStorage.setItem(PAYPAL_RESULT_KEY, JSON.stringify({ status: "authorized", amount: result.amount, sandbox: true }));
-              onPaid?.();
+              if (!approval?.orderID) throw new Error("missing");
+              const result = await captureOrder({ data: { paypalOrderId: approval.orderID } });
+              sessionStorage.setItem(PAYPAL_RESULT_KEY, JSON.stringify({ status: "captured", amount: result.amount, orderId: result.orderId }));
+              latest.current.onPaid?.();
             } catch {
               void navigate({ to: "/payment/failure" });
               return;
@@ -87,7 +92,7 @@ export function PayPalPayment({
       active = false;
       element?.replaceChildren();
     };
-  }, [clientId, total, attempt, navigate, createOrder]);
+  }, [clientId, total, attempt, navigate, createOrder, captureOrder]);
 
   return (
     <section className="mt-5 space-y-4 border-t pt-5" aria-label={t("Πληρωμή PayPal", "PayPal payment")}>
@@ -97,8 +102,8 @@ export function PayPalPayment({
       </div>
       <p className="text-sm text-muted-foreground">
         {t(
-          "Δοκιμαστική πληρωμή PayPal — δεν χρεώνονται πραγματικά χρήματα.",
-          "PayPal test payment — no real money is charged.",
+          "Ασφαλής πληρωμή με PayPal ή κάρτα.",
+          "Secure payment with PayPal or card.",
         )}
       </p>
       {state === "loading" && (
