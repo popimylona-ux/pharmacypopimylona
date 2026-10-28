@@ -5,7 +5,7 @@ export const PAYPAL_RESULT_KEY = "paypal-payment-result";
 
 export type PayPalButtonsConfig = {
   createOrder: () => Promise<string>;
-  onApprove: () => void | Promise<void>;
+  onApprove: (approval?: { orderID?: string }) => void | Promise<void>;
   onCancel?: () => void;
   onError?: (error: unknown) => void;
 };
@@ -51,7 +51,7 @@ export function loadPayPal(src: string): Promise<PayPalSdk | undefined> {
   return loading;
 }
 
-export type PayPalResult = { status: "authorized"; amount: number; sandbox: boolean };
+export type PayPalResult = { status: "captured"; amount: number; orderId: string };
 
 export function readPayPalResult(): PayPalResult | null {
   try {
@@ -59,7 +59,7 @@ export function readPayPalResult(): PayPalResult | null {
     if (!raw) return null;
     sessionStorage.removeItem(PAYPAL_RESULT_KEY);
     const parsed = JSON.parse(raw) as PayPalResult;
-    return parsed?.status === "authorized" && typeof parsed.amount === "number" ? parsed : null;
+    return parsed?.status === "captured" && typeof parsed.amount === "number" && typeof parsed.orderId === "string" ? parsed : null;
   } catch {
     return null;
   }

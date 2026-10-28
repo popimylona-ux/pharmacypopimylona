@@ -129,6 +129,8 @@ export type Database = {
           id: string
           notes: string | null
           payment_method: string
+          payment_status: string
+          paypal_capture_id: string | null
           phone: string
           postal_code: string | null
           status: string
@@ -145,6 +147,8 @@ export type Database = {
           id?: string
           notes?: string | null
           payment_method?: string
+          payment_status?: string
+          paypal_capture_id?: string | null
           phone: string
           postal_code?: string | null
           status?: string
@@ -161,6 +165,8 @@ export type Database = {
           id?: string
           notes?: string | null
           payment_method?: string
+          payment_status?: string
+          paypal_capture_id?: string | null
           phone?: string
           postal_code?: string | null
           status?: string
@@ -168,6 +174,47 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      paypal_checkouts: {
+        Row: {
+          amount_cents: number
+          capture_id: string | null
+          created_at: string
+          lines: Json
+          paypal_order_id: string
+          shipping: Json
+          shop_order_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          capture_id?: string | null
+          created_at?: string
+          lines: Json
+          paypal_order_id: string
+          shipping: Json
+          shop_order_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          capture_id?: string | null
+          created_at?: string
+          lines?: Json
+          paypal_order_id?: string
+          shipping?: Json
+          shop_order_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "paypal_checkouts_shop_order_id_fkey"
+            columns: ["shop_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -267,6 +314,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      finalize_paypal_checkout: {
+        Args: {
+          p_amount_cents: number
+          p_capture_id: string
+          p_paypal_order_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -22,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "description", content: "Διαχείριση προϊόντων και παραγγελιών." },
       { property: "og:title", content: "Διαχείριση" },
       { property: "og:description", content: "Διαχείριση προϊόντων και παραγγελιών." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Admin,

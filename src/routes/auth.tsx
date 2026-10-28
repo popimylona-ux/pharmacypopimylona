@@ -15,6 +15,8 @@ export const Route = createFileRoute("/auth")({
       { name: "description", content: "Συνδεθείτε ή δημιουργήστε λογαριασμό." },
       { property: "og:title", content: "Σύνδεση — Φαρμακείο Πόπη Μυλωνά" },
       { property: "og:description", content: "Συνδεθείτε ή δημιουργήστε λογαριασμό." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,

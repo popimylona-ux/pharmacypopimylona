@@ -16,6 +16,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Φάρμακα, βιταμίνες και περιποίηση με παράδοση στο σπίτι. Ρωτήστε τον AI φαρμακοποιό μας." },
       { property: "og:title", content: "Φαρμακείο Πόπη Μυλωνά" },
       { property: "og:description", content: "Online φαρμακείο με παράδοση στο σπίτι και AI φαρμακοποιό." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),

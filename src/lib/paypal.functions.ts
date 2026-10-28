@@ -1,17 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { PAYPAL_API_BASE, PAYPAL_CLIENT_ID } from "@/lib/paypal-config";
+import { verifyPayPalCapture, type PayPalOrderResponse } from "@/lib/paypal-verification";
 
-// Sandbox API. The PayPal secret is read inside the handler only — it must
+// Live API. The PayPal secret is read inside the handler only — it must
 // never reach the browser bundle.
-const PAYPAL_API_BASE = "https://api-m.sandbox.paypal.com";
 
 type CartLine = { id: string; quantity: number };
 type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string };
 
-async function paypalAccessToken(): Promise<string> {
-  const clientId = process.env["PAYPAL_CLIENT_ID"];
-  const secret = process.env["PAYPAL_CLIENT_SECRET"];
+async function paypalAccessToken(clientId: string | undefined, secret: string | undefined): Promise<string> {
   if (!clientId || !secret) throw new Error("PayPal is not configured");
+  if (clientId !== PAYPAL_CLIENT_ID) throw new Error("PayPal Live credentials must be updated");
   const res = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
     method: "POST",
     headers: {
@@ -50,23 +50,33 @@ async function priceCart(supabase: any, items: CartLine[]) {
   return { lines, cents };
 }
 
+function validateShipping(s: Shipping): Shipping {
+  if (!s || !s.full_name?.trim() || !s.phone?.trim() || !s.address?.trim()) throw new Error("Missing shipping details");
+  const clip = (v: unknown) => String(v ?? "").trim().slice(0, 500);
+  return { full_name: clip(s.full_name), phone: clip(s.phone), address: clip(s.address), city: clip(s.city), postal_code: clip(s.postal_code), notes: clip(s.notes) };
+}
+
 export const createPayPalOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { items: CartLine[] }) => ({ items: validateItems(input?.items) }))
+  .inputValidator((input: { items: CartLine[]; shipping: Shipping }) => ({ items: validateItems(input?.items), shipping: validateShipping(input?.shipping) }))
   .handler(async ({ data, context }) => {
-    const { cents } = await priceCart(context.supabase, data.items);
-    const token = await paypalAccessToken();
+    const { cents, lines } = await priceCart(context.supabase, data.items);
+    if (cents <= 0) throw new Error("Invalid cart total");
+    const token = await paypalAccessToken(process.env["PAYPAL_CLIENT_ID"], process.env["PAYPAL_CLIENT_SECRET"]);
     const res = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         intent: "CAPTURE",
-        purchase_units: [{ amount: { currency_code: "EUR", value: (cents / 100).toFixed(2) } }],
+        purchase_units: [{ custom_id: context.userId, amount: { currency_code: "EUR", value: (cents / 100).toFixed(2) } }],
       }),
     });
     if (!res.ok) throw new Error("Could not create PayPal order");
     const order = (await res.json()) as { id?: string };
     if (!order.id) throw new Error("Could not create PayPal order");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("paypal_checkouts").insert({ paypal_order_id: order.id, user_id: context.userId, amount_cents: cents, lines, shipping: data.shipping });
+    if (error) throw new Error("Could not save checkout");
     return { orderId: order.id };
   });
 
@@ -74,43 +84,30 @@ export const createPayPalOrder = createServerFn({ method: "POST" })
 // amount, and only then records the shop order.
 export const capturePayPalOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { paypalOrderId: string; items: CartLine[]; shipping: Shipping }) => {
+  .inputValidator((input: { paypalOrderId: string }) => {
     if (typeof input?.paypalOrderId !== "string" || !/^[A-Z0-9-]{5,40}$/i.test(input.paypalOrderId)) throw new Error("Invalid order");
-    const s = input.shipping;
-    if (!s || !s.full_name?.trim() || !s.phone?.trim() || !s.address?.trim()) throw new Error("Missing shipping details");
-    const clip = (v: unknown) => String(v ?? "").slice(0, 500);
-    return {
-      paypalOrderId: input.paypalOrderId,
-      items: validateItems(input.items),
-      shipping: { full_name: clip(s.full_name), phone: clip(s.phone), address: clip(s.address), city: clip(s.city), postal_code: clip(s.postal_code), notes: clip(s.notes) },
-    };
+    return { paypalOrderId: input.paypalOrderId };
   })
   .handler(async ({ data, context }) => {
-    const { lines, cents } = await priceCart(context.supabase, data.items);
-    const token = await paypalAccessToken();
+    const { data: checkout, error: checkoutError } = await context.supabase.from("paypal_checkouts").select("amount_cents, shop_order_id").eq("paypal_order_id", data.paypalOrderId).eq("user_id", context.userId).single();
+    if (checkoutError || !checkout) throw new Error("Checkout not found");
+    const cents = Number(checkout.amount_cents);
+    if (checkout.shop_order_id) return { orderId: checkout.shop_order_id, amount: cents };
+    const token = await paypalAccessToken(process.env["PAYPAL_CLIENT_ID"], process.env["PAYPAL_CLIENT_SECRET"]);
     const res = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${data.paypalOrderId}/capture`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `capture-${data.paypalOrderId}` },
     });
-    const body = (await res.json().catch(() => ({}))) as {
-      status?: string;
-      purchase_units?: { payments?: { captures?: { status?: string; amount?: { value?: string; currency_code?: string } }[] } }[];
-    };
-    const capture = body.purchase_units?.[0]?.payments?.captures?.[0];
-    if (!res.ok || body.status !== "COMPLETED" || capture?.status !== "COMPLETED") {
-      console.error("PayPal capture failed", res.status, body.status);
-      throw new Error("Payment was not completed");
+    let body = (await res.json().catch(() => ({}))) as PayPalOrderResponse;
+    // A retry after a captured payment must recover rather than charge again.
+    if (!res.ok) {
+      const recovered = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${data.paypalOrderId}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!recovered.ok) throw new Error("Payment could not be verified; do not pay again before checking your orders");
+      body = await recovered.json() as PayPalOrderResponse;
     }
-    if (capture.amount?.currency_code !== "EUR" || Math.round(Number(capture.amount.value) * 100) !== cents)
-      throw new Error("Payment amount mismatch");
-
-    const { data: order, error } = await context.supabase
-      .from("orders")
-      .insert({ ...data.shipping, user_id: context.userId, total: cents / 100, payment_method: "paypal" })
-      .select("id")
-      .single();
-    if (error || !order) throw new Error("Payment captured but the order could not be saved");
-    const { error: e2 } = await context.supabase.from("order_items").insert(lines.map((l) => ({ ...l, order_id: order.id })));
-    if (e2) throw new Error("Payment captured but the order items could not be saved");
-    return { orderId: order.id, amount: cents };
+    const captureId = verifyPayPalCapture(body, context.userId, cents);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: orderId, error } = await supabaseAdmin.rpc("finalize_paypal_checkout", { p_paypal_order_id: data.paypalOrderId, p_user_id: context.userId, p_capture_id: captureId, p_amount_cents: cents });
+    if (error || !orderId) throw new Error("Payment captured but order confirmation is pending; do not pay again");
+    return { orderId, amount: cents };
   });

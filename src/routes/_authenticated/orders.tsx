@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/orders")({
       { name: "description", content: "Ιστορικό και κατάσταση παραγγελιών." },
       { property: "og:title", content: "Οι παραγγελίες μου" },
       { property: "og:description", content: "Ιστορικό και κατάσταση παραγγελιών." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Orders,

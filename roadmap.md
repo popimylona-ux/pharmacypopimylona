@@ -9,5 +9,9 @@
 - [x] Wire PayPal sandbox buttons (PayPal wallet + card) into checkout.
 - [x] Fix the Client ID (merchant pasted it as text; verified with PayPal and in the signed-in preview — PayPal + card buttons render).
 - [x] Create PayPal orders through an authenticated server service so the secret stays server-side.
-- [ ] Store the PayPal secret key (waiting on the merchant to save it via the secure form).
-- [ ] Capture/verify payments server-side and place the order only after a confirmed capture.
+- [ ] Replace PayPal credentials with Live credentials through the secure form (merchant must rotate the disclosed secret).
+- [x] Switch checkout to Live and repair the payment callback.
+- [x] Capture/verify payments server-side and save orders atomically with duplicate protection.
+- [x] Verify signed-in checkout (Live PayPal and card buttons visible, no runtime errors) and 20 payment/routing tests.
+- [ ] Verify a real-money capture and saved-order readback (waiting on updated Live credentials and merchant-approved payment; no charge attempted).
+- [ ] Publish Live payment changes after credentials are updated (waiting on merchant request to publish).
