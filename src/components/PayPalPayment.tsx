@@ -8,9 +8,8 @@ import { PAYPAL_RESULT_KEY, loadPayPal, paypalSdkUrl } from "@/lib/paypal";
 import { createPayPalOrder, capturePayPalOrder } from "@/lib/paypal.functions";
 import { PAYPAL_CLIENT_ID } from "@/lib/paypal-config";
 
-// Renders the official PayPal buttons (PayPal wallet + card). Order creation
-// goes through the authenticated merchant server service; browser approval is
-// an authorization, not a captured charge or a placed order.
+// Official wallet/card buttons; approval calls authenticated capture and
+// atomic order finalization before clearing the cart or showing success.
 type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string };
 
 export function PayPalPayment({
