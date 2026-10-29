@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Trash2, Plus } from "lucide-react";
+import { Pencil, Trash2, Plus, Upload, LoaderCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useApp, euro, CATEGORIES, ORDER_STATUSES } from "@/lib/app-state";
 import { productsQuery, type Product } from "@/lib/products";
+import { uploadProductImage, removeUploadedProductImage } from "@/lib/product-images";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -114,17 +115,43 @@ function ProductsAdmin() {
   const qc = useQueryClient();
   const { data } = useQuery(productsQuery);
   const [editing, setEditing] = useState<(Omit<Product, "id"> & { id?: string }) | null>(null);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!photo) { setPreview(null); return; }
+    const url = URL.createObjectURL(photo);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  function openProduct(product: Omit<Product, "id"> & { id?: string }) {
+    setPhoto(null);
+    setEditing(product);
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!editing) return;
-    const { id, ...rest } = editing;
-    const payload = { ...rest, price: Number(rest.price), stock: Number(rest.stock) };
-    const { error } = id ? await supabase.from("products").update(payload).eq("id", id) : await supabase.from("products").insert(payload);
-    if (error) return void toast.error(error.message);
-    toast.success(t("Αποθηκεύτηκε", "Saved"));
-    setEditing(null);
-    qc.invalidateQueries({ queryKey: ["products"] });
+    if (!editing || saving) return;
+    setSaving(true);
+    let uploaded: string | null = null;
+    try {
+      const { id, image_source, ...rest } = editing;
+      if (photo) uploaded = await uploadProductImage(photo);
+      const payload = { ...rest, image: uploaded ?? image_source ?? rest.image, price: Number(rest.price), stock: Number(rest.stock) };
+      const { error } = id ? await supabase.from("products").update(payload).eq("id", id) : await supabase.from("products").insert(payload);
+      if (error) throw error;
+      toast.success(t("Αποθηκεύτηκε", "Saved"));
+      setEditing(null);
+      setPhoto(null);
+      await qc.invalidateQueries({ queryKey: ["products"] });
+      if (id) await qc.invalidateQueries({ queryKey: ["product", id] });
+    } catch (error) {
+      if (uploaded) await removeUploadedProductImage(uploaded);
+      toast.error(error instanceof Error ? error.message : t("Δεν αποθηκεύτηκε. Δοκιμάστε ξανά.", "Could not save. Try again."));
+    } finally { setSaving(false); }
   }
   async function remove(id: string) {
     if (!confirm(t("Διαγραφή προϊόντος;", "Delete product?"))) return;
@@ -135,19 +162,19 @@ function ProductsAdmin() {
 
   return (
     <div>
-      <Button onClick={() => setEditing({ ...empty })}><Plus /> {t("Νέο προϊόν", "New product")}</Button>
+      <Button onClick={() => openProduct({ ...empty })}><Plus /> {t("Νέο προϊόν", "New product")}</Button>
       <div className="mt-4 divide-y rounded-2xl border bg-card">
         {data?.map((p) => (
           <div key={p.id} className="flex items-center gap-4 p-3">
             {p.image && <img src={p.image} alt="" className="size-12 rounded-lg object-cover" />}
             <div className="flex-1"><div className="font-semibold">{p.name_el}</div><div className="text-xs text-muted-foreground">{p.category} · {t("Απόθεμα", "Stock")}: {p.stock}</div></div>
             <div className="w-20 text-right">{euro(p.price)}</div>
-            <Button variant="ghost" size="icon" onClick={() => setEditing({ ...p, image: p.image ?? "" })}><Pencil /></Button>
+            <Button variant="ghost" size="icon" aria-label={t("Επεξεργασία", "Edit")} onClick={() => openProduct({ ...p, image: p.image ?? "" })}><Pencil /></Button>
             <Button variant="ghost" size="icon" onClick={() => remove(p.id)}><Trash2 /></Button>
           </div>
         ))}
       </div>
-      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+      <Dialog open={!!editing} onOpenChange={(o) => { if (!o && !saving) { setEditing(null); setPhoto(null); } }}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing?.id ? t("Επεξεργασία", "Edit") : t("Νέο προϊόν", "New product")}</DialogTitle></DialogHeader>
           {editing && (
@@ -164,11 +191,17 @@ function ProductsAdmin() {
                   <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c.key} value={c.key}>{c.el}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>{t("Εικόνα (URL)", "Image URL")}</Label><Input value={editing.image ?? ""} onChange={(e) => setEditing({ ...editing, image: e.target.value })} /></div>
+              <div className="space-y-2">
+                <Label htmlFor="product-photo">{t("Φωτογραφία προϊόντος", "Product photo")}</Label>
+                {(preview || editing.image) && <img src={preview ?? editing.image ?? ""} alt={editing.name_el} className="h-40 w-full rounded-lg border bg-background object-contain" />}
+                <Input ref={fileInput} id="product-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" disabled={saving} onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
+                <Button type="button" variant="outline" disabled={saving} onClick={() => fileInput.current?.click()}><Upload /> {t("Επιλογή από αρχείο", "Choose from file")}</Button>
+                {photo && <p className="break-all text-sm text-muted-foreground">{photo.name}</p>}
+              </div>
               <div><Label>Περιγραφή (ΕΛ)</Label><Textarea value={editing.description_el} onChange={(e) => setEditing({ ...editing, description_el: e.target.value })} /></div>
               <div><Label>Description (EN)</Label><Textarea value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} /></div>
               <div className="flex items-center gap-2"><Switch checked={editing.requires_prescription} onCheckedChange={(v) => setEditing({ ...editing, requires_prescription: v })} /><Label>{t("Απαιτεί συνταγή", "Requires prescription")}</Label></div>
-              <Button type="submit" className="w-full">{t("Αποθήκευση", "Save")}</Button>
+              <Button type="submit" className="w-full" disabled={saving}>{saving && <LoaderCircle className="animate-spin motion-reduce:animate-none" />}{saving ? t("Αποθήκευση…", "Saving…") : t("Αποθήκευση", "Save")}</Button>
             </form>
           )}
         </DialogContent>
