@@ -1,3 +1,7 @@
+# Product photo files
+- [ ] Replace image URL entry with device file selection and preview.
+- [ ] Save photos to shared storage with administrator-only uploads and verify the saved photo.
+
 # EveryPay IRIS checkout
 - [x] Add sandbox SDK loader and IRIS-configured payform adapter at checkout.
 - [x] Handle callback token and success/failure pages without treating tokenization as a captured payment.
