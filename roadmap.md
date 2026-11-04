@@ -19,3 +19,8 @@
 - [x] Verify signed-in checkout (Live PayPal and card buttons visible, no runtime errors) and 20 payment/routing tests.
 - [ ] Verify a real-money capture and saved-order readback (waiting on merchant-approved payment; no charge attempted).
 - [ ] Publish Live payment changes after credentials are updated (waiting on merchant request to publish).
+
+# Account sign-in
+- [x] Rename sign-in heading to myPharmacy Popi Mylona account.
+- [x] Keep existing profiles and enable Apple, Microsoft and email sign-in links.
+- [x] Verify phone/desktop sign-in controls and email-link request behavior (four automated tests; provider account sign-in and email delivery not exercised).
