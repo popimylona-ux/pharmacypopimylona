@@ -12,14 +12,17 @@ import { Route } from "@/routes/auth";
 describe("Additional account sign-in", () => {
   beforeEach(() => { vi.clearAllMocks(); mocks.otp.mockResolvedValue({ error: null }); mocks.social.mockResolvedValue({}); });
   afterEach(cleanup);
-  for (const provider of ["apple", "microsoft"] as const) {
-    it(`signs in with ${provider} through the managed provider and public return page`, async () => {
-      const Page = Route.options.component as React.ComponentType;
-      render(<Page />);
-      fireEvent.click(screen.getByRole("button", { name: `Continue with ${provider === "apple" ? "Apple" : "Microsoft"}` }));
-      await waitFor(() => expect(mocks.social).toHaveBeenCalledWith(provider, { redirect_uri: `${window.location.origin}/auth` }));
-    });
-  }
+  it("signs in with microsoft through the managed provider and public return page", async () => {
+    const Page = Route.options.component as React.ComponentType;
+    render(<Page />);
+    fireEvent.click(screen.getByRole("button", { name: "Continue with Microsoft" }));
+    await waitFor(() => expect(mocks.social).toHaveBeenCalledWith("microsoft", { redirect_uri: `${window.location.origin}/auth` }));
+  });
+  it("offers no Apple sign-in option", () => {
+    const Page = Route.options.component as React.ComponentType;
+    render(<Page />);
+    expect(screen.queryByRole("button", { name: "Continue with Apple" })).toBeNull();
+  });
   it("requests a passwordless link for an existing account without creating a new user", async () => {
     const Page = Route.options.component as React.ComponentType;
     render(<Page />);

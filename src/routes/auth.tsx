@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Apple, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Σύνδεση στο myPharmacy Popi Mylona" },
-      { name: "description", content: "Συνδεθείτε στον λογαριασμό myPharmacy Popi Mylona με email, Google, Apple ή Microsoft." },
+      { name: "description", content: "Συνδεθείτε στον λογαριασμό myPharmacy Popi Mylona με email, Google ή Microsoft." },
       { property: "og:title", content: "Σύνδεση στο myPharmacy Popi Mylona" },
-      { property: "og:description", content: "Συνδεθείτε στον λογαριασμό σας με email, Google, Apple ή Microsoft." },
+      { property: "og:description", content: "Συνδεθείτε στον λογαριασμό σας με email, Google ή Microsoft." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -99,7 +99,6 @@ function AuthPage() {
       </form>
       {(mode === "in" || mode === "up") && <div className="mt-4 flex flex-col gap-2">
         <Button variant="outline" disabled={busy} onClick={() => social("google")}>{t("Συνέχεια με Google", "Continue with Google")}</Button>
-        <Button variant="outline" disabled={busy} onClick={() => social("apple")}><Apple aria-hidden="true" />{t("Συνέχεια με Apple", "Continue with Apple")}</Button>
         <Button variant="outline" disabled={busy} onClick={() => social("microsoft")}>{t("Συνέχεια με Microsoft", "Continue with Microsoft")}</Button>
         {mode === "in" && <Button variant="outline" disabled={busy} onClick={() => changeMode("link")}><Mail aria-hidden="true" />{t("Σύνδεση με σύνδεσμο email", "Sign in with email link")}</Button>}
       </div>}

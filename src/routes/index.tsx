@@ -65,7 +65,7 @@ function Index() {
       <section className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:grid-cols-3">
         {[
           [Truck, t("Γρήγορη παράδοση", "Fast delivery"), t("Στην πόρτα σας", "To your door")],
-          [ShieldCheck, t("Ασφαλείς πληρωμές", "Secure payments"), "Visa · Mastercard · Apple Pay"],
+          [ShieldCheck, t("Ασφαλείς πληρωμές", "Secure payments"), "Visa · Mastercard · PayPal"],
           [MessageCircle, t("AI φαρμακοποιός", "AI pharmacist"), t("24/7 απαντήσεις", "24/7 answers")],
         ].map(([Icon, title, sub], i) => {
           const I = Icon as typeof Truck;
