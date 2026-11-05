@@ -9,8 +9,6 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep EveryPay SDK loading and callback parsing in the browser-safe payment adapter, with checkout mounting the form and dedicated payment result routes; importing routes must remain SSR-safe.
-- IRIS session signatures must come from an authenticated merchant server service injected into the payment form; never fabricate a signature or equate a frontend token with a charged order.
 - PayPal configuration comes from the shared public configuration module; credentials remain server-only and must match the configured merchant to prevent mixed environments.
 - Product photo uploads use private Cloud storage with public read and admin-only insert/delete policies; persist storage references and resolve temporary image URLs in shared product queries so workspace public-bucket restrictions are respected.
 - Authenticated PayPal create/capture functions bind durable checkout snapshots to the user; verify capture ownership, currency and amount before the service-only atomic finalization RPC, with idempotent capture and duplicate protection.

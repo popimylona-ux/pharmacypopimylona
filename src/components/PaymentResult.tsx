@@ -3,36 +3,21 @@ import { Link } from "@tanstack/react-router";
 import { CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useApp, euro } from "@/lib/app-state";
-import { readEveryPayResult } from "@/lib/everypay";
 import { readPayPalResult } from "@/lib/paypal";
 
-type StoredResult = { status: string; amount: number; source: "everypay" | "paypal" } | null;
+type StoredResult = { status: string; amount: number; source: "paypal" } | null;
 
 export function PaymentResult({ success }: { success: boolean }) {
   const { t } = useApp();
   const [result, setResult] = useState<StoredResult>(null);
   useEffect(() => {
-    const everypay = readEveryPayResult();
-    if (everypay) {
-      setResult({ status: everypay.status, amount: everypay.amount, source: "everypay" });
-      return;
-    }
     const paypal = readPayPalResult();
     if (paypal) setResult({ status: paypal.status, amount: paypal.amount, source: "paypal" });
   }, []);
   const captured = success && result?.source === "paypal" && result.status === "captured";
-  const authorized = captured || (success && result?.source === "everypay" && result.status === "authorized");
+  const authorized = captured;
   const Icon = authorized ? CheckCircle2 : XCircle;
-  const approvedCopy =
-    result?.source === "paypal"
-      ? t(
-          "Η πληρωμή PayPal ολοκληρώθηκε και η παραγγελία σας καταχωρήθηκε.",
-          "Your PayPal payment is complete and your order has been placed.",
-        )
-      : t(
-          "Η δοκιμαστική έγκριση EveryPay ελήφθη. Δεν έχει γίνει χρέωση ή καταχώρηση παραγγελίας.",
-          "EveryPay test authorization was received. No charge has been made and no order has been placed.",
-        );
+  const approvedCopy = t("Η πληρωμή ολοκληρώθηκε και η παραγγελία σας καταχωρήθηκε.", "Your payment is complete and your order has been placed.");
   return (
     <div className="mx-auto max-w-xl px-4 py-16 text-center">
       <Icon className={`mx-auto size-12 ${authorized ? "text-primary" : "text-muted-foreground"}`} />
