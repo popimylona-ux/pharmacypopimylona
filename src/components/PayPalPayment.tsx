@@ -17,11 +17,13 @@ export function PayPalPayment({
   items = [],
   shipping,
   onPaid,
+  funding = "paypal",
 }: {
   total: number;
   items?: { id: string; quantity: number }[];
   shipping?: Shipping;
   onPaid?: () => void;
+  funding?: "paypal" | "card";
 }) {
   const { t } = useApp();
   const navigate = useNavigate();
@@ -49,7 +51,9 @@ export function PayPalPayment({
           setState("error");
           return;
         }
+        const fundingSource = funding === "card" ? paypal.FUNDING?.CARD : paypal.FUNDING?.PAYPAL;
         const buttons = paypal.Buttons({
+          ...(fundingSource ? { fundingSource } : {}),
           createOrder: async () => {
             const current = latest.current;
             if (!current.shipping) throw new Error("Missing shipping details");
@@ -91,19 +95,19 @@ export function PayPalPayment({
       active = false;
       element?.replaceChildren();
     };
-  }, [clientId, total, attempt, navigate, createOrder, captureOrder]);
+  }, [clientId, total, attempt, navigate, createOrder, captureOrder, funding]);
 
+  const isCard = funding === "card";
   return (
-    <section className="mt-5 space-y-4 border-t pt-5" aria-label={t("Πληρωμή PayPal", "PayPal payment")}>
+    <section className="mt-5 space-y-4 border-t pt-5" aria-label={isCard ? t("Πληρωμή με κάρτα", "Card payment") : t("Πληρωμή PayPal", "PayPal payment")}>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl">PayPal</h2>
+        <h2 className="text-xl">{isCard ? t("Κάρτα", "Card") : "PayPal"}</h2>
         <span className="font-semibold">{euro(total)}</span>
       </div>
       <p className="text-sm text-muted-foreground">
-        {t(
-          "Ασφαλής πληρωμή με PayPal ή κάρτα.",
-          "Secure payment with PayPal or card.",
-        )}
+        {isCard
+          ? t("Ασφαλής πληρωμή με κάρτα.", "Secure card payment.")
+          : t("Ασφαλής πληρωμή με PayPal.", "Secure payment with PayPal.")}
       </p>
       {state === "loading" && (
         <div role="status" className="flex items-center gap-2 text-sm">

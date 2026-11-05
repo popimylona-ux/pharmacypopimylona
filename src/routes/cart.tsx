@@ -31,7 +31,7 @@ function CartPage() {
   const total = cart.reduce((s, c) => s + c.price * c.quantity, 0);
   const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "", postal_code: "", notes: "" });
   const [busy, setBusy] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "paypal">("cash_on_delivery");
+  const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "card" | "paypal">("cash_on_delivery");
   const [paypalStarted, setPaypalStarted] = useState(false);
 
   useEffect(() => {
@@ -44,7 +44,7 @@ function CartPage() {
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
     if (!session) return;
-    if (paymentMethod === "paypal") { setPaypalStarted(true); return; }
+    if (paymentMethod === "paypal" || paymentMethod === "card") { setPaypalStarted(true); return; }
     setBusy(true);
     const { data: order, error } = await supabase
       .from("orders")
@@ -111,15 +111,18 @@ function CartPage() {
             <div><Label>{t("Σημειώσεις", "Notes")}</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <fieldset className="space-y-3 border-t pt-4">
               <legend className="text-sm font-semibold">{t("Τρόπος πληρωμής", "Payment method")}</legend>
-              <RadioGroup value={paymentMethod} onValueChange={(value) => { if (value === "cash_on_delivery" || value === "paypal") { setPaymentMethod(value); setPaypalStarted(false); } }}>
+              <RadioGroup value={paymentMethod} onValueChange={(value) => { if (value === "cash_on_delivery" || value === "card" || value === "paypal") { setPaymentMethod(value); setPaypalStarted(false); } }}>
                 <div className="flex items-center gap-2"><RadioGroupItem value="cash_on_delivery" id="payment-cash" /><Label htmlFor="payment-cash">{t("Αντικαταβολή", "Pay on delivery")}</Label></div>
-                <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">{t("Κάρτα", "Card")}</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="card" id="payment-card" /><Label htmlFor="payment-card">{t("Κάρτα", "Card")}</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">PayPal</Label></div>
               </RadioGroup>
             </fieldset>
-            {paymentMethod === "paypal" && paypalStarted ? (
-              <PayPalPayment total={total} items={cart.map((c) => ({ id: c.id, quantity: c.quantity }))} shipping={form} onPaid={clearCart} />
+            {(paymentMethod === "paypal" || paymentMethod === "card") && paypalStarted ? (
+              <PayPalPayment total={total} items={cart.map((c) => ({ id: c.id, quantity: c.quantity }))} shipping={form} onPaid={clearCart} funding={paymentMethod === "card" ? "card" : "paypal"} />
             ) : (
-              <Button type="submit" className="w-full" size="lg" disabled={busy}>{paymentMethod === "paypal" ? t("Πληρωμή με κάρτα", "Pay by card") : t("Ολοκλήρωση παραγγελίας", "Place order")}</Button>
+              <Button type="submit" className="w-full" size="lg" disabled={busy}>
+                {paymentMethod === "card" ? t("Πληρωμή με κάρτα", "Pay by card") : paymentMethod === "paypal" ? t("Πληρωμή με PayPal", "Pay with PayPal") : t("Ολοκλήρωση παραγγελίας", "Place order")}
+              </Button>
             )}
           </form>
         )}
