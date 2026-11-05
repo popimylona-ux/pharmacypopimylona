@@ -116,9 +116,7 @@ function CartPage() {
                 <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">{t("Κάρτα", "Card")}</Label></div>
               </RadioGroup>
             </fieldset>
-            {paymentMethod === "iris" && irisStarted ? (
-              <EveryPayIrisPayment total={total} email={session.user.email ?? ""} />
-            ) : paymentMethod === "paypal" && paypalStarted ? (
+            {paymentMethod === "paypal" && paypalStarted ? (
               <PayPalPayment total={total} items={cart.map((c) => ({ id: c.id, quantity: c.quantity }))} shipping={form} onPaid={clearCart} />
             ) : (
               <Button type="submit" className="w-full" size="lg" disabled={busy}>{paymentMethod === "paypal" ? t("Πληρωμή με κάρτα", "Pay by card") : t("Ολοκλήρωση παραγγελίας", "Place order")}</Button>
