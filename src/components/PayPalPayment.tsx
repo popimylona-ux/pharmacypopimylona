@@ -17,11 +17,13 @@ export function PayPalPayment({
   items = [],
   shipping,
   onPaid,
+  funding = "paypal",
 }: {
   total: number;
   items?: { id: string; quantity: number }[];
   shipping?: Shipping;
   onPaid?: () => void;
+  funding?: "paypal" | "card";
 }) {
   const { t } = useApp();
   const navigate = useNavigate();
@@ -50,6 +52,7 @@ export function PayPalPayment({
           return;
         }
         const buttons = paypal.Buttons({
+          fundingSource: funding === "card" ? paypal.FUNDING?.CARD : paypal.FUNDING?.PAYPAL,
           createOrder: async () => {
             const current = latest.current;
             if (!current.shipping) throw new Error("Missing shipping details");
