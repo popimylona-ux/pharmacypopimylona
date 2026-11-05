@@ -4,7 +4,7 @@ import { PaymentResult } from "@/components/PaymentResult";
 export const Route = createFileRoute("/payment/success")({
   head: () => ({ meta: [
     { title: "Αποτέλεσμα πληρωμής — Φαρμακείο Πόπη Μυλωνά" },
-    { name: "description", content: "Επιβεβαίωση πληρωμής PayPal ή δοκιμαστικής έγκρισης IRIS." },
+    { name: "description", content: "Επιβεβαίωση πληρωμής με κάρτα." },
     { property: "og:title", content: "Αποτέλεσμα πληρωμής — Φαρμακείο Πόπη Μυλωνά" },
     { property: "og:description", content: "Αποτέλεσμα πληρωμής και καταχώρησης παραγγελίας." },
     { property: "og:type", content: "website" },
