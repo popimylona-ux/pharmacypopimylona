@@ -1,3 +1,7 @@
+# Payment messages
+- [ ] Keep cancelled/failed payments in the cart and show safe, explanatory messages.
+- [ ] Verify cancellation, failed creation and uncertain capture without charging a customer.
+
 # Product photo files
 - [ ] Replace image URL entry with device file selection and preview.
 - [ ] Save photos to shared storage with administrator-only uploads and verify the saved photo.
