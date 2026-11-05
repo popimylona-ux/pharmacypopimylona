@@ -31,6 +31,8 @@ export function PayPalPayment({
   const captureOrder = useServerFn(capturePayPalOrder);
   const [state, setState] = useState<"loading" | "ready" | "unconfigured" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
+  const [notice, setNotice] = useState<"cancelled" | "create" | "credentials" | "error" | "pending" | null>(null);
+  const capturePending = useRef(false);
   const container = useRef<HTMLDivElement>(null);
   const clientId = PAYPAL_CLIENT_ID;
   const latest = useRef({ items, shipping, onPaid });
@@ -55,10 +57,17 @@ export function PayPalPayment({
         const buttons = paypal.Buttons({
           ...(fundingSource ? { fundingSource } : {}),
           createOrder: async () => {
-            const current = latest.current;
-            if (!current.shipping) throw new Error("Missing shipping details");
-            const { orderId } = await createOrder({ data: { items: current.items, shipping: current.shipping } });
-            return orderId;
+            setNotice(null);
+            try {
+              const current = latest.current;
+              if (!current.shipping) throw new Error("Missing shipping details");
+              const { orderId } = await createOrder({ data: { items: current.items, shipping: current.shipping } });
+              return orderId;
+            } catch (error) {
+              const message = error instanceof Error ? error.message : "";
+              setNotice(message === "PayPal Live credentials must be updated" || message === "PayPal authentication failed" || message === "PayPal is not configured" ? "credentials" : "create");
+              throw error;
+            }
           },
           onApprove: async (approval?: { orderID?: string }) => {
             try {
@@ -67,13 +76,18 @@ export function PayPalPayment({
               sessionStorage.setItem(PAYPAL_RESULT_KEY, JSON.stringify({ status: "captured", amount: result.amount, orderId: result.orderId }));
               latest.current.onPaid?.();
             } catch {
-              void navigate({ to: "/payment/failure" });
+              capturePending.current = true;
+              setNotice("pending");
               return;
             }
             void navigate({ to: "/payment/success" });
           },
-          onCancel: () => void navigate({ to: "/payment/failure" }),
-          onError: () => void navigate({ to: "/payment/failure" }),
+          onCancel: () => {
+            if (!capturePending.current) setNotice("cancelled");
+          },
+          onError: () => {
+            if (!capturePending.current) setNotice((current) => current === "create" || current === "credentials" ? current : "error");
+          },
         });
         if (!buttons.isEligible()) {
           setState("unconfigured");
@@ -109,6 +123,20 @@ export function PayPalPayment({
           ? t("Ασφαλής πληρωμή με κάρτα.", "Secure card payment.")
           : t("Ασφαλής πληρωμή με PayPal.", "Secure payment with PayPal.")}
       </p>
+      {notice && (
+        <div role={notice === "cancelled" ? "status" : "alert"} className="space-y-3 border-l-2 border-primary pl-3 text-sm">
+          <p>{notice === "cancelled"
+            ? t("Η πληρωμή ακυρώθηκε. Τα προϊόντα και τα στοιχεία σας παραμένουν στο καλάθι.", "Payment cancelled. Your products and details remain in the cart.")
+            : notice === "credentials"
+              ? t("Το PayPal δεν μπόρεσε να συνδεθεί. Επικοινωνήστε με το φαρμακείο ή επιλέξτε αντικαταβολή.", "PayPal could not connect. Contact the pharmacy or choose pay on delivery.")
+              : notice === "create"
+                ? t("Δεν ξεκίνησε η πληρωμή. Ελέγξτε ότι είστε συνδεδεμένοι και τα στοιχεία αποστολής είναι συμπληρωμένα και δοκιμάστε ξανά.", "Payment could not start. Check that you are signed in and your shipping details are complete, then try again.")
+                : notice === "pending"
+                  ? t("Δεν επιβεβαιώθηκε η πληρωμή ή η αποθήκευση της παραγγελίας. Ενδέχεται να έχει γίνει χρέωση. Μην πληρώσετε ξανά, ούτε με άλλον τρόπο, πριν ελέγξετε τις παραγγελίες σας και επικοινωνήσετε με το φαρμακείο.", "Payment or order confirmation could not be verified. You may have been charged. Do not pay again, including with another method, before checking your orders and contacting the pharmacy.")
+                  : t("Η υπηρεσία πληρωμής παρουσίασε σφάλμα. Ελέγξτε τις παραγγελίες σας και τη δραστηριότητα της κάρτας ή του PayPal πριν δοκιμάσετε ξανά.", "The payment service encountered an error. Check your orders and card or PayPal activity before trying again.")}</p>
+          {notice === "pending" && <Button type="button" variant="outline" onClick={() => void navigate({ to: "/orders" })}>{t("Οι παραγγελίες μου", "My orders")}</Button>}
+        </div>
+      )}
       {state === "loading" && (
         <div role="status" className="flex items-center gap-2 text-sm">
           <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />
@@ -132,7 +160,7 @@ export function PayPalPayment({
           </Button>
         </div>
       )}
-      <div ref={container} className={state === "unconfigured" || state === "error" ? "hidden" : "min-h-12 w-full"} />
+      <div ref={container} className={notice === "pending" || state === "unconfigured" || state === "error" ? "hidden" : "min-h-12 w-full"} />
     </section>
   );
 }
