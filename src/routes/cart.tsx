@@ -31,7 +31,7 @@ function CartPage() {
   const total = cart.reduce((s, c) => s + c.price * c.quantity, 0);
   const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "", postal_code: "", notes: "" });
   const [busy, setBusy] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "paypal">("cash_on_delivery");
+  const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "card" | "paypal">("cash_on_delivery");
   const [paypalStarted, setPaypalStarted] = useState(false);
 
   useEffect(() => {
