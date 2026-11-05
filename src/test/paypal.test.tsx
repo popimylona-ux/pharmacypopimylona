@@ -87,6 +87,24 @@ describe("PayPal checkout", () => {
     expect(navigate).toHaveBeenCalledWith({ to: "/payment/failure" });
   });
 
+  it("renders only the card button when the card payment method is chosen", async () => {
+    let config: PayPalButtonsConfig | undefined;
+    const Buttons = vi.fn((c: PayPalButtonsConfig) => {
+      config = c;
+      return { isEligible: () => true, render: vi.fn().mockResolvedValue(undefined) };
+    });
+    (window as unknown as { paypal?: unknown }).paypal = { Buttons, FUNDING: { PAYPAL: "paypal", CARD: "card" } };
+    render(<PayPalPayment total={12.34} items={items} shipping={shipping} onPaid={onPaid} funding="card" />);
+    await waitFor(() => expect(config?.fundingSource).toBe("card"));
+    expect(document.body.textContent).toContain("Secure card payment.");
+  });
+
+  it("renders the PayPal wallet button for the PayPal payment method", async () => {
+    const config = await mountCheckout();
+    expect(config.fundingSource).toBeUndefined();
+    expect(document.body.textContent).toContain("Secure payment with PayPal.");
+  });
+
   it("shows the unconfigured state when the buttons are not eligible", async () => {
     const Buttons = vi.fn(() => ({ isEligible: () => false, render: vi.fn() }));
     (window as unknown as { paypal?: unknown }).paypal = { Buttons };
