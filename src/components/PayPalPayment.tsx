@@ -51,8 +51,9 @@ export function PayPalPayment({
           setState("error");
           return;
         }
+        const fundingSource = funding === "card" ? paypal.FUNDING?.CARD : paypal.FUNDING?.PAYPAL;
         const buttons = paypal.Buttons({
-          fundingSource: funding === "card" ? paypal.FUNDING?.CARD : paypal.FUNDING?.PAYPAL,
+          ...(fundingSource ? { fundingSource } : {}),
           createOrder: async () => {
             const current = latest.current;
             if (!current.shipping) throw new Error("Missing shipping details");
