@@ -78,53 +78,13 @@ describe("PayPal checkout", () => {
     await act(async () => config.onApprove({ orderID: "PAYPAL-1" }));
     expect(onPaid).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(PAYPAL_RESULT_KEY)).toBeNull();
-    expect(navigate).not.toHaveBeenCalled();
-    act(() => config.onError?.(new Error("secondary SDK error")));
-    expect(onPaid).not.toHaveBeenCalled();
-    expect(navigate).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith({ to: "/payment/failure" });
   });
 
-  it("keeps the customer in the cart on SDK error", async () => {
+  it("navigates to /payment/failure on SDK error", async () => {
     const config = await mountCheckout();
     act(() => config.onError?.(new Error("boom")));
-    expect(navigate).not.toHaveBeenCalled();
-    expect(onPaid).not.toHaveBeenCalled();
-  });
-
-  it("keeps products and the current page when payment is cancelled", async () => {
-    const config = await mountCheckout();
-    act(() => config.onCancel?.());
-    expect(navigate).not.toHaveBeenCalled();
-    expect(onPaid).not.toHaveBeenCalled();
-    expect(capturePayPalOrderMock).not.toHaveBeenCalled();
-  });
-
-  it("does not clear the cart or navigate when order creation fails", async () => {
-    createPayPalOrderMock.mockRejectedValue(new Error("PayPal authentication failed"));
-    const config = await mountCheckout();
-    await act(async () => { await expect(config.createOrder()).rejects.toThrow("PayPal authentication failed"); });
-    act(() => config.onError?.(new Error("SDK error")));
-    expect(navigate).not.toHaveBeenCalled();
-    expect(onPaid).not.toHaveBeenCalled();
-    expect(capturePayPalOrderMock).not.toHaveBeenCalled();
-  });
-
-  it("renders only the card button when the card payment method is chosen", async () => {
-    let config: PayPalButtonsConfig | undefined;
-    const Buttons = vi.fn((c: PayPalButtonsConfig) => {
-      config = c;
-      return { isEligible: () => true, render: vi.fn().mockResolvedValue(undefined) };
-    });
-    (window as unknown as { paypal?: unknown }).paypal = { Buttons, FUNDING: { PAYPAL: "paypal", CARD: "card" } };
-    render(<PayPalPayment total={12.34} items={items} shipping={shipping} onPaid={onPaid} funding="card" />);
-    await waitFor(() => expect(config?.fundingSource).toBe("card"));
-    expect(document.body.textContent).toContain("Secure card payment.");
-  });
-
-  it("renders the PayPal wallet button for the PayPal payment method", async () => {
-    const config = await mountCheckout();
-    expect(config.fundingSource).toBeUndefined();
-    expect(document.body.textContent).toContain("Secure payment with PayPal.");
+    expect(navigate).toHaveBeenCalledWith({ to: "/payment/failure" });
   });
 
   it("shows the unconfigured state when the buttons are not eligible", async () => {

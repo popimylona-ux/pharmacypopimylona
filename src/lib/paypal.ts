@@ -4,7 +4,6 @@ export const PAYPAL_SDK_BASE = "https://www.paypal.com/sdk/js";
 export const PAYPAL_RESULT_KEY = "paypal-payment-result";
 
 export type PayPalButtonsConfig = {
-  fundingSource?: string;
   createOrder: () => Promise<string>;
   onApprove: (approval?: { orderID?: string }) => void | Promise<void>;
   onCancel?: () => void;
@@ -18,7 +17,6 @@ export type PayPalButtonsInstance = {
 
 export type PayPalSdk = {
   Buttons?: (config: PayPalButtonsConfig) => PayPalButtonsInstance;
-  FUNDING?: { PAYPAL?: string; CARD?: string };
 };
 
 export function paypalSdkUrl(clientId: string, currency = "EUR"): string {
