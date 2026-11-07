@@ -29,6 +29,13 @@
       "when": 1793295503797,
       "tag": "0003_product_image_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794036859324,
+      "tag": "0004_order_delivery_options",
+      "breakpoints": true
     }
   ]
 }
