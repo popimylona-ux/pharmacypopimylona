@@ -136,6 +136,7 @@ export type Database = {
           postal_code: string | null
           status: string
           total: number
+          tracking_number: string | null
           user_id: string
         }
         Insert: {
@@ -155,6 +156,7 @@ export type Database = {
           postal_code?: string | null
           status?: string
           total?: number
+          tracking_number?: string | null
           user_id: string
         }
         Update: {
@@ -174,6 +176,7 @@ export type Database = {
           postal_code?: string | null
           status?: string
           total?: number
+          tracking_number?: string | null
           user_id?: string
         }
         Relationships: []

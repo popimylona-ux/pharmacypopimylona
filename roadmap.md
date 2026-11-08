@@ -2,6 +2,12 @@
 - [ ] Add pharmacy pickup, Speedex and Γενική Ταχυδρομική to checkout, save with cash/card orders, and show in customer/admin orders.
 - [ ] Test all delivery choices and verify signed-in checkout.
 
+# Shipment tracking and notifications
+- [ ] Add voucher and safe carrier tracking website to admin/customer orders, with ready-for-pickup status.
+- [ ] Send event-specific email (blocked: owned sender domain not configured).
+- [ ] Send event-specific SMS (blocked: SMS connection declined).
+- [ ] Test tracking rules and verify saved tracking readback.
+
 # Product photo files
 - [ ] Replace image URL entry with device file selection and preview.
 - [ ] Save photos to shared storage with administrator-only uploads and verify the saved photo.

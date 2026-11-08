@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { PayPalPayment } from "@/components/PayPalPayment";
 import { useApp, euro } from "@/lib/app-state";
+import { DELIVERY_OPTIONS, deliveryMethodSchema } from "@/lib/delivery";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -29,7 +30,7 @@ function CartPage() {
   const { t, lang, cart, setQty, clearCart, session } = useApp();
   const navigate = useNavigate();
   const total = cart.reduce((s, c) => s + c.price * c.quantity, 0);
-  const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "", postal_code: "", notes: "" });
+  const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "", postal_code: "", notes: "", delivery_method: "pharmacy_pickup" });
   const [busy, setBusy] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "paypal">("cash_on_delivery");
   const [paypalStarted, setPaypalStarted] = useState(false);
@@ -44,6 +45,7 @@ function CartPage() {
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
     if (!session) return;
+    if (!deliveryMethodSchema.safeParse(form.delivery_method).success) return;
     if (paymentMethod === "paypal") { setPaypalStarted(true); return; }
     setBusy(true);
     const { data: order, error } = await supabase
@@ -99,6 +101,12 @@ function CartPage() {
           </div>
         ) : (
           <form onSubmit={placeOrder} className="mt-6 space-y-3">
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-semibold">{t("Τρόπος παράδοσης", "Delivery method")}</legend>
+              <RadioGroup value={form.delivery_method} onValueChange={(value) => { const parsed = deliveryMethodSchema.safeParse(value); if (parsed.success) { setForm({ ...form, delivery_method: parsed.data }); setPaypalStarted(false); } }}>
+                {DELIVERY_OPTIONS.map((o) => <div key={o.key} className="flex items-center gap-2"><RadioGroupItem id={`delivery-${o.key}`} value={o.key} /><Label htmlFor={`delivery-${o.key}`}>{o[lang]}</Label></div>)}
+              </RadioGroup>
+            </fieldset>
             {([
               ["full_name", t("Ονοματεπώνυμο", "Full name")],
               ["phone", t("Τηλέφωνο", "Phone")],
@@ -106,7 +114,7 @@ function CartPage() {
               ["city", t("Πόλη", "City")],
               ["postal_code", t("Τ.Κ.", "Postal code")],
             ] as const).map(([k, label]) => (
-              <div key={k}><Label htmlFor={`checkout-${k}`}>{label}</Label><Input id={`checkout-${k}`} required={k !== "postal_code" && k !== "city"} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>
+              <div key={k}><Label htmlFor={`checkout-${k}`}>{label}</Label><Input id={`checkout-${k}`} required={k === "full_name" || k === "phone" || (k === "address" && form.delivery_method !== "pharmacy_pickup")} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} /></div>
             ))}
             <div><Label>{t("Σημειώσεις", "Notes")}</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
             <fieldset className="space-y-3 border-t pt-4">

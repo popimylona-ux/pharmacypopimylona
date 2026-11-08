@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useApp, euro, CATEGORIES, ORDER_STATUSES } from "@/lib/app-state";
 import { productsQuery, type Product } from "@/lib/products";
 import { uploadProductImage, removeUploadedProductImage } from "@/lib/product-images";
+import { ShipmentEditor } from "@/components/ShipmentEditor";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -63,12 +64,6 @@ function OrdersAdmin() {
   const revenue = data?.filter((o) => o.status !== "cancelled").reduce((s, o) => s + Number(o.total), 0) ?? 0;
   const pending = data?.filter((o) => o.status === "pending").length ?? 0;
 
-  async function setStatus(id: string, status: string) {
-    const { error } = await supabase.from("orders").update({ status }).eq("id", id);
-    if (error) return void toast.error(error.message);
-    qc.invalidateQueries({ queryKey: ["admin-orders"] });
-  }
-
   return (
     <div className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-3">
@@ -85,10 +80,7 @@ function OrdersAdmin() {
               <div className="text-xs text-muted-foreground">#{o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString("el-GR")}</div>
             </div>
             <div className="flex flex-col gap-2">
-              <Select value={o.status} onValueChange={(v) => setStatus(o.id, v)}>
-                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                <SelectContent>{ORDER_STATUSES.map((s) => <SelectItem key={s.key} value={s.key}>{lang === "el" ? s.el : s.en}</SelectItem>)}</SelectContent>
-              </Select>
+              <ShipmentEditor key={`${o.id}-${o.status}-${o.tracking_number}`} order={o} />
               <Label className="text-xs text-muted-foreground">{t("Εκτιμώμενη παράδοση", "Estimated delivery")}</Label>
               <Input type="date" className="w-44" defaultValue={o.estimated_delivery ?? ""} onChange={async (e) => {
                 const { error } = await supabase.from("orders").update({ estimated_delivery: e.target.value || null }).eq("id", o.id);

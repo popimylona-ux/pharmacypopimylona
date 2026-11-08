@@ -2,12 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PAYPAL_API_BASE, PAYPAL_CLIENT_ID } from "@/lib/paypal-config";
 import { verifyPayPalCapture, type PayPalOrderResponse } from "@/lib/paypal-verification";
+import { deliveryMethodSchema } from "@/lib/delivery";
 
 // Live API. The PayPal secret is read inside the handler only — it must
 // never reach the browser bundle.
 
 type CartLine = { id: string; quantity: number };
-type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string };
+type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string; delivery_method?: string };
 
 async function paypalAccessToken(clientId: string | undefined, secret: string | undefined): Promise<string> {
   if (!clientId || !secret) throw new Error("PayPal is not configured");
@@ -51,9 +52,10 @@ async function priceCart(supabase: any, items: CartLine[]) {
 }
 
 function validateShipping(s: Shipping): Shipping {
-  if (!s || !s.full_name?.trim() || !s.phone?.trim() || !s.address?.trim()) throw new Error("Missing shipping details");
+  const delivery_method = deliveryMethodSchema.parse(s?.delivery_method ?? "speedex");
+  if (!s || !s.full_name?.trim() || !s.phone?.trim() || (delivery_method !== "pharmacy_pickup" && !s.address?.trim())) throw new Error("Missing shipping details");
   const clip = (v: unknown) => String(v ?? "").trim().slice(0, 500);
-  return { full_name: clip(s.full_name), phone: clip(s.phone), address: clip(s.address), city: clip(s.city), postal_code: clip(s.postal_code), notes: clip(s.notes) };
+  return { full_name: clip(s.full_name), phone: clip(s.phone), address: clip(s.address), city: clip(s.city), postal_code: clip(s.postal_code), notes: clip(s.notes), delivery_method };
 }
 
 export const createPayPalOrder = createServerFn({ method: "POST" })
