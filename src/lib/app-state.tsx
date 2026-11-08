@@ -97,6 +97,7 @@ export const ORDER_STATUSES: { key: string; el: string; en: string }[] = [
   { key: "pending", el: "Σε αναμονή", en: "Pending" },
   { key: "confirmed", el: "Επιβεβαιώθηκε", en: "Confirmed" },
   { key: "shipped", el: "Απεστάλη", en: "Shipped" },
+  { key: "ready_for_pickup", el: "Έτοιμη για παραλαβή", en: "Ready for pickup" },
   { key: "delivered", el: "Παραδόθηκε", en: "Delivered" },
   { key: "cancelled", el: "Ακυρώθηκε", en: "Cancelled" },
 ];

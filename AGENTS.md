@@ -13,3 +13,4 @@
 - Product photo uploads use private Cloud storage with public read and admin-only insert/delete policies; persist storage references and resolve temporary image URLs in shared product queries so workspace public-bucket restrictions are respected.
 - Authenticated PayPal create/capture functions bind durable checkout snapshots to the user; verify capture ownership, currency and amount before the service-only atomic finalization RPC, with idempotent capture and duplicate protection.
 - Social sign-in uses the managed Lovable browser adapter with a public /auth return URL; email sign-in links use existing accounts only so profile creation stays in the signup flow.
+- Shipment updates use an authenticated admin-checked server function; carrier links come from a shared allowlist, and notifications remain unwired until sending services are connected.

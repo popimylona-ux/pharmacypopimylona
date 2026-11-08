@@ -10,7 +10,7 @@ import { PAYPAL_CLIENT_ID } from "@/lib/paypal-config";
 
 // Official wallet/card buttons; approval calls authenticated capture and
 // atomic order finalization before clearing the cart or showing success.
-type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string };
+type Shipping = { full_name: string; phone: string; address: string; city: string; postal_code: string; notes: string; delivery_method?: string };
 
 export function PayPalPayment({
   total,
