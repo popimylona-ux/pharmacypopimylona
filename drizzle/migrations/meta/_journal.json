@@ -43,13 +43,6 @@
       "when": 1794115443755,
       "tag": "0005_order_shipment_tracking",
       "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1794232478189,
-      "tag": "0006_migration",
-      "breakpoints": true
     }
   ]
 }
