@@ -34,7 +34,7 @@ export function SiteHeader() {
             {lang === "el" ? "EN" : "ΕΛ"}
           </Button>
           <Button asChild variant="ghost" size="sm">
-            <Link to="/chat"><MessageCircle /> <span className="hidden sm:inline">{t("Φαρμακοποιός AI", "AI Pharmacist")}</span></Link>
+            <Link to="/chat"><MessageCircle /> <span className="hidden sm:inline">{"PopiBot"}</span></Link>
           </Button>
           {isAdmin && (
             <Button asChild variant="ghost" size="sm">
