@@ -20,16 +20,16 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
+        <Link to="/" className="flex min-w-0 items-center gap-2">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Cross className="size-5" />
           </span>
-          <span className="font-serif text-lg font-semibold leading-tight">
+          <span className="hidden font-serif text-lg font-semibold leading-tight md:inline">
             {t("Φαρμακείο", "Pharmacy")} <span className="text-primary">Πόπη Μυλωνά</span>
           </span>
         </Link>
-        <nav className="ml-auto flex items-center gap-1">
+        <nav className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
           <Button variant="ghost" size="sm" onClick={() => setLang(lang === "el" ? "en" : "el")}>
             {lang === "el" ? "EN" : "ΕΛ"}
           </Button>

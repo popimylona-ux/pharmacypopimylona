@@ -79,9 +79,9 @@ function CartPage() {
         <h1 className="text-3xl">{t("Καλάθι", "Cart")}</h1>
         <ul className="mt-6 divide-y rounded-2xl border bg-card">
           {cart.map((c) => (
-            <li key={c.id} className="flex items-center gap-4 p-4">
-              {c.image && <img src={c.image} alt="" className="size-16 rounded-xl object-cover" />}
-              <div className="flex-1">
+            <li key={c.id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap sm:gap-4">
+              {c.image && <img src={c.image} alt="" className="size-16 shrink-0 rounded-xl object-cover" />}
+              <div className="min-w-0 flex-1">
                 <div className="font-semibold">{lang === "el" ? c.name_el : c.name}</div>
                 <div className="text-sm text-muted-foreground">{euro(c.price)}</div>
               </div>

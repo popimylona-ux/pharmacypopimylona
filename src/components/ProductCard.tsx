@@ -16,7 +16,7 @@ export function ProductCard({ p }: { p: Product }) {
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <Link to="/product/$id" params={{ id: p.id }} className="font-semibold leading-snug hover:text-primary">{name}</Link>
-        <div className="mt-auto flex items-center justify-between">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
           <span className="font-serif text-xl text-primary">{euro(p.price)}</span>
           <Button
             size="sm"
