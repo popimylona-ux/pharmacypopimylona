@@ -66,7 +66,7 @@ function Index() {
         {[
           [Truck, t("Γρήγορη παράδοση", "Fast delivery"), t("Στην πόρτα σας", "To your door")],
           [ShieldCheck, t("Ασφαλείς πληρωμές", "Secure payments"), "Visa · Mastercard · PayPal"],
-          [MessageCircle, t("AI φαρμακοποιός", "AI pharmacist"), t("24/7 απαντήσεις", "24/7 answers")],
+          [MessageCircle, "PopiBot", t("24/7 απαντήσεις", "24/7 answers")],
         ].map(([Icon, title, sub], i) => {
           const I = Icon as typeof Truck;
           return (
