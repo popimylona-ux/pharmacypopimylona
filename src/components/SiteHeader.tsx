@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ShoppingBag, MessageCircle, User, LayoutDashboard, LogOut, Cross } from "lucide-react";
+import { ShoppingBag, MessageCircle, User, LayoutDashboard, LogOut, Cross, Phone } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";

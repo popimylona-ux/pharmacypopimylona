@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppProvider } from "@/lib/app-state";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -138,9 +139,7 @@ function RootComponent() {
         <main className="min-h-[calc(100vh-4rem)]">
           <Outlet />
         </main>
-        <footer className="border-t py-8 text-center text-sm text-muted-foreground">
-          Φαρμακείο Πόπη Μυλωνά · © {new Date().getFullYear()}
-        </footer>
+        <SiteFooter />
         <Toaster />
       </AppProvider>
     </QueryClientProvider>
