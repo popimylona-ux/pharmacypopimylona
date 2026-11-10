@@ -125,7 +125,12 @@ export const placeGuestOrder = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: existing, error: existingError } = await supabaseAdmin.from("guest_checkouts").select("paypal_order_id, shop_order_id").eq("token_hash", hash).maybeSingle();
     if (existingError) throw new Error("Could not load checkout");
-    if (existing) return { orderId: existing.shop_order_id, paypalOrderId: existing.paypal_order_id };
+    if (existing) {
+      if (existing.shop_order_id || existing.paypal_order_id) return { orderId: existing.shop_order_id, paypalOrderId: existing.paypal_order_id };
+      const { data: orderId, error } = await supabaseAdmin.rpc("finalize_guest_checkout", { p_token_hash: hash });
+      if (error || !orderId) throw new Error("Could not confirm order; please retry");
+      return { orderId, paypalOrderId: null };
+    }
     const { cents, lines } = await priceCart(supabaseAdmin, data.items);
     if (cents <= 0) throw new Error("Invalid cart total");
     let paypalOrderId: string | null = null;

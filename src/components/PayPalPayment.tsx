@@ -24,7 +24,7 @@ export function PayPalPayment({
   items?: { id: string; quantity: number }[];
   shipping?: Shipping;
   onPaid?: () => void;
-  guestToken?: string;
+  guestToken?: string | undefined;
 }) {
   const { t } = useApp();
   const navigate = useNavigate();
