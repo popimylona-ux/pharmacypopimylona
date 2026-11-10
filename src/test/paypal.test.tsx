@@ -14,7 +14,7 @@ const { navigate, createPayPalOrderMock, capturePayPalOrderMock, onPaid } = vi.h
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => navigate }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/app-state", () => ({ useApp: () => ({ t: (_el: string, en: string) => en, lang: "en" }), euro: (n: number) => `€${n.toFixed(2)}` }));
-vi.mock("@/lib/paypal.functions", () => ({ createPayPalOrder: createPayPalOrderMock, capturePayPalOrder: capturePayPalOrderMock }));
+vi.mock("@/lib/paypal.functions", () => ({ createPayPalOrder: createPayPalOrderMock, capturePayPalOrder: capturePayPalOrderMock, placeGuestOrder: vi.fn(), captureGuestPayPalOrder: vi.fn() }));
 const items = [{ id: "product-1", quantity: 2 }];
 const shipping = { full_name: "Test Customer", phone: "2100000000", address: "Test 1", city: "Athens", postal_code: "10000", notes: "" };
 
