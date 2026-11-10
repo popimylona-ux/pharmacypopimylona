@@ -1,3 +1,7 @@
+# Guest checkout
+- [x] Allow guest cash/card/PayPal orders without accounts, with private confirmation and tracking.
+- [x] Test guest validation, payment ownership and cash-order readback after reload; phone layout verified. Real-money card capture remains in the existing payment blocker below.
+
 # Delivery options
 - [ ] Add pharmacy pickup, Speedex and Γενική Ταχυδρομική to checkout, save with cash/card orders, and show in customer/admin orders.
 - [ ] Test all delivery choices and verify signed-in checkout.

@@ -49,7 +49,7 @@ export function SiteHeader() {
               <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out"><LogOut /></Button>
             </>
           ) : (
-            <Button asChild variant="ghost" size="sm"><Link to="/auth">{t("Σύνδεση", "Sign in")}</Link></Button>
+            <><Button asChild variant="ghost" size="icon"><Link to="/guest-order" aria-label={t("Παραγγελία επισκέπτη", "Guest order")} title={t("Παραγγελία επισκέπτη", "Guest order")}><User /></Link></Button><Button asChild variant="ghost" size="sm"><Link to="/auth">{t("Σύνδεση", "Sign in")}</Link></Button></>
           )}
           <Button asChild size="sm">
             <Link to="/cart"><ShoppingBag /> {count}</Link>

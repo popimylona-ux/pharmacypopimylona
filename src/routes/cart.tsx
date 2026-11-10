@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,6 +12,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { PayPalPayment } from "@/components/PayPalPayment";
 import { useApp, euro } from "@/lib/app-state";
 import { DELIVERY_OPTIONS, deliveryMethodSchema } from "@/lib/delivery";
+import { GUEST_ORDER_KEY, newGuestToken } from "@/lib/guest-checkout";
+import { placeGuestOrder } from "@/lib/paypal.functions";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -30,7 +33,9 @@ function CartPage() {
   const { t, lang, cart, setQty, clearCart, session } = useApp();
   const navigate = useNavigate();
   const total = cart.reduce((s, c) => s + c.price * c.quantity, 0);
-  const [form, setForm] = useState({ full_name: "", phone: "", address: "", city: "", postal_code: "", notes: "", delivery_method: "pharmacy_pickup" });
+  const [form, setForm] = useState({ full_name: "", phone: "", email: "", address: "", city: "", postal_code: "", notes: "", delivery_method: "pharmacy_pickup" });
+  const submitGuest = useServerFn(placeGuestOrder);
+  const [guestToken, setGuestToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cash_on_delivery" | "paypal">("cash_on_delivery");
   const [paypalStarted, setPaypalStarted] = useState(false);
@@ -44,13 +49,27 @@ function CartPage() {
 
   async function placeOrder(e: React.FormEvent) {
     e.preventDefault();
-    if (!session) return;
     if (!deliveryMethodSchema.safeParse(form.delivery_method).success) return;
+    const token = guestToken || newGuestToken();
+    if (!session) setGuestToken(token);
     if (paymentMethod === "paypal") { setPaypalStarted(true); return; }
     setBusy(true);
+    if (!session) {
+      try {
+        const result = await submitGuest({ data: { token, items: cart.map((c) => ({ id: c.id, quantity: c.quantity })), shipping: form, payment: "cash_on_delivery" } });
+        if (!result.orderId) throw new Error("Could not confirm order");
+        localStorage.setItem(GUEST_ORDER_KEY, token);
+        clearCart();
+        toast.success(t("Η παραγγελία καταχωρήθηκε!", "Order placed!"));
+        await navigate({ to: "/guest-order" });
+      } catch {
+        toast.error(t("Η παραγγελία δεν επιβεβαιώθηκε. Δοκιμάστε ξανά.", "Order could not be confirmed. Please retry."));
+      } finally { setBusy(false); }
+      return;
+    }
     const { data: order, error } = await supabase
       .from("orders")
-      .insert({ ...form, user_id: session.user.id, total, payment_method: "cash_on_delivery" })
+      .insert({ full_name: form.full_name, phone: form.phone, address: form.address, city: form.city, postal_code: form.postal_code, notes: form.notes, delivery_method: form.delivery_method, user_id: session.user.id, total, payment_method: "cash_on_delivery" })
       .select("id")
       .single();
     if (error || !order) { setBusy(false); return void toast.error(error?.message ?? "Error"); }
@@ -94,12 +113,7 @@ function CartPage() {
       </div>
       <div className="h-fit rounded-2xl border bg-card p-6 shadow-soft">
         <div className="flex justify-between text-lg"><span>{t("Σύνολο", "Total")}</span><span className="font-serif text-2xl text-primary">{euro(total)}</span></div>
-        {!session ? (
-          <div className="mt-6 space-y-3">
-            <p className="text-sm text-muted-foreground">{t("Συνδεθείτε για να ολοκληρώσετε την παραγγελία.", "Sign in to complete your order.")}</p>
-            <Button asChild className="w-full"><Link to="/auth">{t("Σύνδεση / Εγγραφή", "Sign in / Sign up")}</Link></Button>
-          </div>
-        ) : (
+        {!session && <div className="mt-6 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg">{t("Παραγγελία ως επισκέπτης", "Guest checkout")}</h2><Link to="/auth" className="text-sm text-primary underline">{t("Σύνδεση", "Sign in")}</Link></div>}
           <form onSubmit={placeOrder} className="mt-6 space-y-3">
             <fieldset className="space-y-3">
               <legend className="text-sm font-semibold">{t("Τρόπος παράδοσης", "Delivery method")}</legend>
@@ -107,6 +121,7 @@ function CartPage() {
                 {DELIVERY_OPTIONS.map((o) => <div key={o.key} className="flex items-center gap-2"><RadioGroupItem id={`delivery-${o.key}`} value={o.key} /><Label htmlFor={`delivery-${o.key}`}>{o[lang]}</Label></div>)}
               </RadioGroup>
             </fieldset>
+            {!session && <div><Label htmlFor="checkout-email">Email</Label><Input id="checkout-email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>}
             {([
               ["full_name", t("Ονοματεπώνυμο", "Full name")],
               ["phone", t("Τηλέφωνο", "Phone")],
@@ -125,12 +140,11 @@ function CartPage() {
               </RadioGroup>
             </fieldset>
             {paymentMethod === "paypal" && paypalStarted ? (
-              <PayPalPayment total={total} items={cart.map((c) => ({ id: c.id, quantity: c.quantity }))} shipping={form} onPaid={clearCart} />
+              <PayPalPayment total={total} items={cart.map((c) => ({ id: c.id, quantity: c.quantity }))} shipping={form} guestToken={!session ? guestToken : undefined} onPaid={clearCart} />
             ) : (
               <Button type="submit" className="w-full" size="lg" disabled={busy}>{paymentMethod === "paypal" ? t("Πληρωμή με κάρτα", "Pay by card") : t("Ολοκλήρωση παραγγελίας", "Place order")}</Button>
             )}
           </form>
-        )}
       </div>
     </div>
   );

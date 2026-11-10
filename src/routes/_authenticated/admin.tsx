@@ -76,6 +76,7 @@ function OrdersAdmin() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="font-semibold">{o.full_name} · {o.phone}</div>
+              {!o.user_id && <div className="text-sm text-muted-foreground">{t("Επισκέπτης", "Guest")} · {o.guest_email}</div>}
               <div className="text-sm text-muted-foreground">{o.address}{o.city ? `, ${o.city}` : ""} {o.postal_code}</div>
               <div className="text-xs text-muted-foreground">#{o.id.slice(0, 8)} · {new Date(o.created_at).toLocaleString("el-GR")}</div>
             </div>
