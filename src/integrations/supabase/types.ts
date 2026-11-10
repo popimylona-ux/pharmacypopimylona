@@ -76,6 +76,44 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_checkouts: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          lines: Json
+          paypal_order_id: string | null
+          shipping: Json
+          shop_order_id: string | null
+          token_hash: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          lines: Json
+          paypal_order_id?: string | null
+          shipping: Json
+          shop_order_id?: string | null
+          token_hash: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          lines?: Json
+          paypal_order_id?: string | null
+          shipping?: Json
+          shop_order_id?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guest_checkouts_shop_order_id_fkey"
+            columns: ["shop_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           id: string
@@ -127,6 +165,7 @@ export type Database = {
           delivery_method: string | null
           estimated_delivery: string | null
           full_name: string
+          guest_email: string | null
           id: string
           notes: string | null
           payment_method: string
@@ -137,7 +176,7 @@ export type Database = {
           status: string
           total: number
           tracking_number: string | null
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           address: string
@@ -147,6 +186,7 @@ export type Database = {
           delivery_method?: string | null
           estimated_delivery?: string | null
           full_name: string
+          guest_email?: string | null
           id?: string
           notes?: string | null
           payment_method?: string
@@ -157,7 +197,7 @@ export type Database = {
           status?: string
           total?: number
           tracking_number?: string | null
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           address?: string
@@ -167,6 +207,7 @@ export type Database = {
           delivery_method?: string | null
           estimated_delivery?: string | null
           full_name?: string
+          guest_email?: string | null
           id?: string
           notes?: string | null
           payment_method?: string
@@ -177,7 +218,7 @@ export type Database = {
           status?: string
           total?: number
           tracking_number?: string | null
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -321,6 +362,10 @@ export type Database = {
     }
     Functions: {
       cancel_my_order: { Args: { _order_id: string }; Returns: string }
+      finalize_guest_checkout: {
+        Args: { p_capture_id?: string; p_token_hash: string }
+        Returns: string
+      }
       finalize_paypal_checkout: {
         Args: {
           p_amount_cents: number
