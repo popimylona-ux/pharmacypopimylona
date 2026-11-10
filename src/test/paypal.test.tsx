@@ -5,16 +5,18 @@ import { PAYPAL_RESULT_KEY, paypalSdkUrl, type PayPalButtonsConfig } from "@/lib
 import { PAYPAL_API_BASE } from "@/lib/paypal-config";
 import { verifyPayPalCapture, type PayPalOrderResponse } from "@/lib/paypal-verification";
 
-const { navigate, createPayPalOrderMock, capturePayPalOrderMock, onPaid } = vi.hoisted(() => ({
+const { navigate, createPayPalOrderMock, capturePayPalOrderMock, createGuestMock, captureGuestMock, onPaid } = vi.hoisted(() => ({
   navigate: vi.fn(),
   createPayPalOrderMock: vi.fn(),
   capturePayPalOrderMock: vi.fn(),
   onPaid: vi.fn(),
+  createGuestMock: vi.fn(),
+  captureGuestMock: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({ useNavigate: () => navigate }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/app-state", () => ({ useApp: () => ({ t: (_el: string, en: string) => en, lang: "en" }), euro: (n: number) => `€${n.toFixed(2)}` }));
-vi.mock("@/lib/paypal.functions", () => ({ createPayPalOrder: createPayPalOrderMock, capturePayPalOrder: capturePayPalOrderMock, placeGuestOrder: vi.fn(), captureGuestPayPalOrder: vi.fn() }));
+vi.mock("@/lib/paypal.functions", () => ({ createPayPalOrder: createPayPalOrderMock, capturePayPalOrder: capturePayPalOrderMock, placeGuestOrder: createGuestMock, captureGuestPayPalOrder: captureGuestMock }));
 const items = [{ id: "product-1", quantity: 2 }];
 const shipping = { full_name: "Test Customer", phone: "2100000000", address: "Test 1", city: "Athens", postal_code: "10000", notes: "" };
 
@@ -23,6 +25,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
   sessionStorage.clear();
+  localStorage.clear();
   delete (window as unknown as { paypal?: unknown }).paypal;
 });
 
@@ -39,7 +42,7 @@ describe("PayPal checkout", () => {
     expect(url).toContain("components=buttons");
   });
 
-  async function mountCheckout() {
+  async function mountCheckout(guest = false) {
     vi.stubEnv("VITE_PAYPAL_CLIENT_ID", "test-client");
     let config: PayPalButtonsConfig | undefined;
     const renderButtons = vi.fn().mockResolvedValue(undefined);
@@ -48,7 +51,7 @@ describe("PayPal checkout", () => {
       return { isEligible: () => true, render: renderButtons };
     });
     (window as unknown as { paypal?: unknown }).paypal = { Buttons };
-    render(<PayPalPayment total={12.34} items={items} shipping={shipping} onPaid={onPaid} />);
+    render(<PayPalPayment total={12.34} items={guest ? [{ id: "12345678-1234-4234-8234-123456789012", quantity: 2 }] : items} shipping={guest ? { ...shipping, email: "guest@example.com", delivery_method: "pharmacy_pickup" } : shipping} guestToken={guest ? "a".repeat(64) : undefined} onPaid={onPaid} />);
     await waitFor(() => expect(renderButtons).toHaveBeenCalledOnce());
     if (!config) throw new Error("PayPal buttons were not configured");
     return config;
@@ -60,6 +63,19 @@ describe("PayPal checkout", () => {
     const orderId = await config.createOrder();
     expect(createPayPalOrderMock).toHaveBeenCalledWith({ data: { items, shipping } });
     expect(orderId).toBe("PAY-1");
+  });
+
+  it("creates and captures guest payments without calling signed-in handlers", async () => {
+    createGuestMock.mockResolvedValue({ paypalOrderId: "GUEST-PAY-1", orderId: null });
+    captureGuestMock.mockResolvedValue({ orderId: "guest-shop-1", amount: 1234 });
+    const config = await mountCheckout(true);
+    expect(await config.createOrder()).toBe("GUEST-PAY-1");
+    await act(async () => config.onApprove({ orderID: "GUEST-PAY-1" }));
+    expect(captureGuestMock).toHaveBeenCalledWith({ data: { token: "a".repeat(64), paypalOrderId: "GUEST-PAY-1" } });
+    expect(createPayPalOrderMock).not.toHaveBeenCalled();
+    expect(capturePayPalOrderMock).not.toHaveBeenCalled();
+    expect(onPaid).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith({ to: "/guest-order" });
   });
 
   it("only clears the cart and navigates after capture and saved order", async () => {
