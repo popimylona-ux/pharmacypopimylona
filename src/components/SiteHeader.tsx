@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ShoppingBag, MessageCircle, User, LayoutDashboard, LogOut, Cross } from "lucide-react";
+import { ShoppingBag, MessageCircle, User, LayoutDashboard, LogOut, Cross, Phone } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useApp } from "@/lib/app-state";
+import { PHARMACY_PHONE_DISPLAY, PHARMACY_PHONE_HREF } from "@/lib/contact";
 
 export function SiteHeader() {
   const { t, lang, setLang, session, isAdmin, cart } = useApp();
@@ -51,6 +52,9 @@ export function SiteHeader() {
           ) : (
             <><Button asChild variant="ghost" size="icon"><Link to="/guest-order" aria-label={t("Παραγγελία επισκέπτη", "Guest order")} title={t("Παραγγελία επισκέπτη", "Guest order")}><User /></Link></Button><Button asChild variant="ghost" size="sm"><Link to="/auth">{t("Σύνδεση", "Sign in")}</Link></Button></>
           )}
+          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex" aria-label={t("Καλέστε το φαρμακείο", "Call the pharmacy")} title={t("Καλέστε το φαρμακείο", "Call the pharmacy")}>
+            <a href={PHARMACY_PHONE_HREF}><Phone /> <span className="hidden lg:inline">{PHARMACY_PHONE_DISPLAY}</span></a>
+          </Button>
           <Button asChild size="sm">
             <Link to="/cart"><ShoppingBag /> {count}</Link>
           </Button>
