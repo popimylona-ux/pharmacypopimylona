@@ -3,6 +3,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PAYPAL_API_BASE, PAYPAL_CLIENT_ID } from "@/lib/paypal-config";
 import { verifyPayPalCapture, type PayPalOrderResponse } from "@/lib/paypal-verification";
 import { deliveryMethodSchema } from "@/lib/delivery";
+import { guestCheckoutSchema, guestTokenSchema, hashGuestToken } from "@/lib/guest-checkout";
+import { z } from "zod";
 
 // Live API. The PayPal secret is read inside the handler only — it must
 // never reach the browser bundle.
@@ -112,4 +114,74 @@ export const capturePayPalOrder = createServerFn({ method: "POST" })
     const { data: orderId, error } = await supabaseAdmin.rpc("finalize_paypal_checkout", { p_paypal_order_id: data.paypalOrderId, p_user_id: context.userId, p_capture_id: captureId, p_amount_cents: cents });
     if (error || !orderId) throw new Error("Payment captured but order confirmation is pending; do not pay again");
     return { orderId, amount: cents };
+  });
+
+// Guest capability tokens authorize exactly one checkout, without creating an
+// anonymous account or granting public access to orders/customer details.
+export const placeGuestOrder = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => guestCheckoutSchema.extend({ payment: z.enum(["cash_on_delivery", "paypal"]) }).parse(input))
+  .handler(async ({ data }) => {
+    const hash = await hashGuestToken(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existing, error: existingError } = await supabaseAdmin.from("guest_checkouts").select("paypal_order_id, shop_order_id").eq("token_hash", hash).maybeSingle();
+    if (existingError) throw new Error("Could not load checkout");
+    if (existing) return { orderId: existing.shop_order_id, paypalOrderId: existing.paypal_order_id };
+    const { cents, lines } = await priceCart(supabaseAdmin, data.items);
+    if (cents <= 0) throw new Error("Invalid cart total");
+    let paypalOrderId: string | null = null;
+    if (data.payment === "paypal") {
+      const token = await paypalAccessToken(process.env["PAYPAL_CLIENT_ID"], process.env["PAYPAL_CLIENT_SECRET"]);
+      const response = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `guest-${hash.slice(0, 32)}` },
+        body: JSON.stringify({ intent: "CAPTURE", purchase_units: [{ custom_id: hash, amount: { currency_code: "EUR", value: (cents / 100).toFixed(2) } }] }),
+      });
+      if (!response.ok) throw new Error("Could not create PayPal order");
+      const order = await response.json() as { id?: string };
+      if (!order.id) throw new Error("Could not create PayPal order");
+      paypalOrderId = order.id;
+    }
+    const { error } = await supabaseAdmin.from("guest_checkouts").insert({ token_hash: hash, amount_cents: cents, lines, shipping: data.shipping, paypal_order_id: paypalOrderId });
+    if (error) throw new Error("Could not save checkout; please retry");
+    if (paypalOrderId) return { orderId: null, paypalOrderId };
+    const { data: orderId, error: finalError } = await supabaseAdmin.rpc("finalize_guest_checkout", { p_token_hash: hash });
+    if (finalError || !orderId) throw new Error("Could not confirm order; please retry");
+    return { orderId, paypalOrderId: null };
+  });
+
+export const captureGuestPayPalOrder = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ token: guestTokenSchema, paypalOrderId: z.string().regex(/^[A-Z0-9-]{5,40}$/i) }).parse(input))
+  .handler(async ({ data }) => {
+    const hash = await hashGuestToken(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: checkout, error } = await supabaseAdmin.from("guest_checkouts").select("amount_cents, shop_order_id, paypal_order_id").eq("token_hash", hash).eq("paypal_order_id", data.paypalOrderId).single();
+    if (error || !checkout) throw new Error("Checkout not found");
+    const cents = Number(checkout.amount_cents);
+    if (checkout.shop_order_id) return { orderId: checkout.shop_order_id, amount: cents };
+    const token = await paypalAccessToken(process.env["PAYPAL_CLIENT_ID"], process.env["PAYPAL_CLIENT_SECRET"]);
+    const res = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${data.paypalOrderId}/capture`, {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "PayPal-Request-Id": `capture-${data.paypalOrderId}` },
+    });
+    let body = await res.json().catch(() => ({})) as PayPalOrderResponse;
+    if (!res.ok) {
+      const recovered = await fetch(`${PAYPAL_API_BASE}/v2/checkout/orders/${data.paypalOrderId}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!recovered.ok) throw new Error("Payment could not be verified; do not pay again");
+      body = await recovered.json() as PayPalOrderResponse;
+    }
+    const captureId = verifyPayPalCapture(body, hash, cents);
+    const { data: orderId, error: finalError } = await supabaseAdmin.rpc("finalize_guest_checkout", { p_token_hash: hash, p_capture_id: captureId });
+    if (finalError || !orderId) throw new Error("Payment captured but confirmation is pending; do not pay again");
+    return { orderId, amount: cents };
+  });
+
+export const getGuestOrder = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ token: guestTokenSchema }).parse(input))
+  .handler(async ({ data }) => {
+    const hash = await hashGuestToken(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: checkout } = await supabaseAdmin.from("guest_checkouts").select("shop_order_id").eq("token_hash", hash).single();
+    if (!checkout?.shop_order_id) throw new Error("Order not found");
+    const { data: order, error } = await supabaseAdmin.from("orders").select("id, status, total, payment_status, delivery_method, tracking_number, estimated_delivery, delivered_at, order_items(name, price, quantity)").eq("id", checkout.shop_order_id).single();
+    if (error || !order) throw new Error("Order not found");
+    return order;
   });
