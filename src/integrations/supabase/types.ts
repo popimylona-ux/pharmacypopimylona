@@ -320,6 +320,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_my_order: { Args: { _order_id: string }; Returns: string }
       finalize_paypal_checkout: {
         Args: {
           p_amount_cents: number
@@ -335,6 +336,16 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      update_my_order_address: {
+        Args: {
+          _address: string
+          _city: string
+          _order_id: string
+          _phone: string
+          _postal_code: string
+        }
+        Returns: string
       }
     }
     Enums: {
