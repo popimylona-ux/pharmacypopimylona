@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ShoppingBag, MessageCircle, User, LayoutDashboard, LogOut, Cross, Phone } from "lucide-react";
+import { ShoppingBag, User, LayoutDashboard, LogOut, Cross, Phone } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,9 +33,6 @@ export function SiteHeader() {
         <nav className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
           <Button variant="ghost" size="sm" onClick={() => setLang(lang === "el" ? "en" : "el")}>
             {lang === "el" ? "EN" : "ΕΛ"}
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link to="/chat"><MessageCircle /> <span className="hidden sm:inline">{t("Φαρμακοποιός AI", "AI Pharmacist")}</span></Link>
           </Button>
           {isAdmin && (
             <Button asChild variant="ghost" size="sm">

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, Truck, ShieldCheck, MessageCircle } from "lucide-react";
+import { Search, Truck, ShieldCheck, Phone } from "lucide-react";
 import heroImg from "@/assets/hero.jpg";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,9 +13,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Φαρμακείο Πόπη Μυλωνά — Online παραγγελίες" },
-      { name: "description", content: "Φάρμακα, βιταμίνες και περιποίηση με παράδοση στο σπίτι. Ρωτήστε τον AI φαρμακοποιό μας." },
+      { name: "description", content: "Φάρμακα, βιταμίνες και περιποίηση με παράδοση στο σπίτι. Φαρμακείο Πόπη Μυλωνά, Νάξος." },
       { property: "og:title", content: "Φαρμακείο Πόπη Μυλωνά" },
-      { property: "og:description", content: "Online φαρμακείο με παράδοση στο σπίτι και AI φαρμακοποιό." },
+      { property: "og:description", content: "Online φαρμακείο με παράδοση στο σπίτι στη Νάξο." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -50,14 +50,11 @@ function Index() {
             {t("Η φροντίδα σας, ένα κλικ μακριά.", "Your care, one click away.")}
           </h1>
           <p className="mt-4 max-w-md text-lg opacity-90">
-            {t("Παραγγείλετε online και λάβετε στο σπίτι σας. Ρωτήστε τον AI φαρμακοποιό μας οποιαδήποτε ώρα.",
-               "Order online and get it delivered. Ask our AI pharmacist anytime.")}
+            {t("Παραγγείλετε online και λάβετε στο σπίτι σας.",
+               "Order online and get it delivered.")}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button size="lg" variant="secondary" asChild><a href="#shop">{t("Αγορές", "Shop now")}</a></Button>
-            <Button size="lg" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
-              <Link to="/chat"><MessageCircle /> {t("Ρωτήστε τον φαρμακοποιό", "Ask the pharmacist")}</Link>
-            </Button>
           </div>
         </div>
       </section>
@@ -66,7 +63,7 @@ function Index() {
         {[
           [Truck, t("Γρήγορη παράδοση", "Fast delivery"), t("Στην πόρτα σας", "To your door")],
           [ShieldCheck, t("Ασφαλείς πληρωμές", "Secure payments"), "Visa · Mastercard · PayPal"],
-          [MessageCircle, t("AI φαρμακοποιός", "AI pharmacist"), t("24/7 απαντήσεις", "24/7 answers")],
+          [Phone, t("Επικοινωνία", "Contact"), "22850 26899"],
         ].map(([Icon, title, sub], i) => {
           const I = Icon as typeof Truck;
           return (

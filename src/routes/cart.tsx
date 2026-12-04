@@ -136,7 +136,7 @@ function CartPage() {
               <legend className="text-sm font-semibold">{t("Τρόπος πληρωμής", "Payment method")}</legend>
               <RadioGroup value={paymentMethod} onValueChange={(value) => { if (value === "cash_on_delivery" || value === "paypal") { setPaymentMethod(value); setPaypalStarted(false); } }}>
                 <div className="flex items-center gap-2"><RadioGroupItem value="cash_on_delivery" id="payment-cash" /><Label htmlFor="payment-cash">{t("Αντικαταβολή", "Pay on delivery")}</Label></div>
-                <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">{t("Κάρτα", "Card")}</Label></div>
+                <div className="flex items-center gap-2"><RadioGroupItem value="paypal" id="payment-paypal" /><Label htmlFor="payment-paypal">{t("Κάρτα ή PayPal", "Card or PayPal")}</Label></div>
               </RadioGroup>
             </fieldset>
             {paymentMethod === "paypal" && paypalStarted ? (
