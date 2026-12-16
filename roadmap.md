@@ -38,3 +38,9 @@
 - [x] Rename sign-in heading to myPharmacy Popi Mylona account.
 - [x] Keep existing profiles and enable Apple, Microsoft and email sign-in links.
 - [x] Verify phone/desktop sign-in controls and email-link request behavior (four automated tests; provider account sign-in and email delivery not exercised).
+
+# Account emails and incoming address
+- [x] Scaffold and brand all six managed authentication emails.
+- [x] Verify all six previews and unauthorized webhook rejection (55 tests passed; running server renders all six and rejects unsigned requests).
+- [ ] Activate published auth email routes (waiting on publish).
+- [ ] Set up receiving at info@pharmacypopimylona.online with Outlook (waiting on a Microsoft 365 business email account and its domain-verification records; no subscription purchased or inbox created).

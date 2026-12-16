@@ -18,3 +18,4 @@
 - Keep the favicon as a square raster in public/favicon.png, linked from the root head; avoid a stale favicon.ico overriding the chosen brand icon.
 - App emails use the managed server-only template helper; keep /lovable/ routes self-authenticated and outside app redirects/CSRF, with no local email queue.
 - Keep email rendering's entities v4 deep-path aliases and load non-public environment variables only into server process.env to preserve SSR compatibility and secret isolation.
+- Authentication email webhooks delegate verification and sending to createAuthEmailHandler and retain all six action entries; templates use the pharmacy branding on a white body.
