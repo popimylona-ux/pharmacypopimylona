@@ -16,3 +16,5 @@
 - Shipment updates use an authenticated admin-checked server function; carrier links come from a shared allowlist, and notifications remain unwired until sending services are connected.
 - Guest checkout uses server-priced snapshots and hashed random capability tokens; service-only atomic finalization and token-scoped reads keep guest orders private without anonymous accounts.
 - Keep the favicon as a square raster in public/favicon.png, linked from the root head; avoid a stale favicon.ico overriding the chosen brand icon.
+- App emails use the managed server-only template helper; keep /lovable/ routes self-authenticated and outside app redirects/CSRF, with no local email queue.
+- Keep email rendering's entities v4 deep-path aliases and load non-public environment variables only into server process.env to preserve SSR compatibility and secret isolation.
