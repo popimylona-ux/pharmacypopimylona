@@ -15,3 +15,4 @@
 - Social sign-in uses the managed Lovable browser adapter with a public /auth return URL; email sign-in links use existing accounts only so profile creation stays in the signup flow.
 - Shipment updates use an authenticated admin-checked server function; carrier links come from a shared allowlist, and notifications remain unwired until sending services are connected.
 - Guest checkout uses server-priced snapshots and hashed random capability tokens; service-only atomic finalization and token-scoped reads keep guest orders private without anonymous accounts.
+- Keep the favicon as a square raster in public/favicon.png, linked from the root head; avoid a stale favicon.ico overriding the chosen brand icon.
