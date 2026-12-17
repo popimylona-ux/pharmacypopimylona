@@ -44,7 +44,7 @@ function Account() {
         <h1 className="text-3xl">{t("Ο λογαριασμός μου", "My account")}</h1>
         <Button asChild variant="outline"><Link to="/orders">{t("Οι παραγγελίες μου", "My orders")}</Link></Button>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{session?.user.email ?? session?.user.phone}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{session?.user.email}</p>
       <form onSubmit={save} className="mt-6 space-y-4 rounded-2xl border bg-card p-6">
         {([
           ["full_name", t("Ονοματεπώνυμο", "Full name")],

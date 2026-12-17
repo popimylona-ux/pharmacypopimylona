@@ -38,8 +38,6 @@
 - [x] Rename sign-in heading to myPharmacy Popi Mylona account.
 - [x] Keep existing profiles and enable Apple, Microsoft and email sign-in links.
 - [x] Verify phone/desktop sign-in controls and email-link request behavior (four automated tests; provider account sign-in and email delivery not exercised).
-- [x] Add SMS one-time-code sign-in and save verified phone numbers on new customer profiles.
-- [ ] Configure an SMS provider and test a real delivered code (waiting on SMS credentials in More → Users → Settings → Phone; no SMS has been sent).
 
 # Account emails and incoming address
 - [x] Scaffold and brand all six managed authentication emails.
