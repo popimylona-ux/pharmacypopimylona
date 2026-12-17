@@ -1,3 +1,6 @@
+# Browser-tab icon
+- [x] Expand the pharmacy mark to fill 100% of the image while preserving transparency.
+
 # Guest checkout
 - [x] Allow guest cash/card/PayPal orders without accounts, with private confirmation and tracking.
 - [x] Test guest validation, payment ownership and cash-order readback after reload; phone layout verified. Real-money card capture remains in the existing payment blocker below.
