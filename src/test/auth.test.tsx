@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ otp: vi.fn(), social: vi.fn(), navigate: vi.fn(), error: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: any) => ({ options }), useNavigate: () => mocks.navigate }));
 vi.mock("@/lib/app-state", () => ({ useApp: () => ({ t: (_el: string, en: string) => en, session: null }) }));
+vi.mock("@/lib/captcha", () => ({ TURNSTILE_SITE_KEY: "" }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signInWithOtp: mocks.otp } } }));
 vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: { signInWithOAuth: mocks.social } } }));
 vi.mock("sonner", () => ({ toast: { error: mocks.error } }));
