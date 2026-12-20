@@ -10,7 +10,8 @@
 <!-- LOVABLE:END -->
 
 - PayPal configuration comes from the shared public configuration module; credentials remain server-only and must match the configured merchant to prevent mixed environments.
-- Product photo uploads use private Cloud storage with public read and admin-only insert/delete policies; persist storage references and resolve temporary image URLs in shared product queries so workspace public-bucket restrictions are respected.
+- Product photo files stay in private Cloud storage readable only by admins; visitors get temporary links from a server function that signs only photos referenced by catalog products, so storage is never listed or read from the browser.
+- Signed-in cash orders go through the place_cash_order database function, which prices lines from the products table; customers have no direct insert on orders or order_items.
 - Authenticated PayPal create/capture functions bind durable checkout snapshots to the user; verify capture ownership, currency and amount before the service-only atomic finalization RPC, with idempotent capture and duplicate protection.
 - Social sign-in uses the managed Lovable browser adapter with a public /auth return URL; email sign-in links use existing accounts only so profile creation stays in the signup flow.
 - Shipment updates use an authenticated admin-checked server function; carrier links come from a shared allowlist, and notifications remain unwired until sending services are connected.

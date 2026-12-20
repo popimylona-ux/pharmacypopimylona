@@ -67,17 +67,13 @@ function CartPage() {
       } finally { setBusy(false); }
       return;
     }
-    const { data: order, error } = await supabase
-      .from("orders")
-      .insert({ full_name: form.full_name, phone: form.phone, address: form.address, city: form.city, postal_code: form.postal_code, notes: form.notes, delivery_method: form.delivery_method, user_id: session.user.id, total, payment_method: "cash_on_delivery" })
-      .select("id")
-      .single();
-    if (error || !order) { setBusy(false); return void toast.error(error?.message ?? "Error"); }
-    const { error: e2 } = await supabase.from("order_items").insert(
-      cart.map((c) => ({ order_id: order.id, product_id: c.id, name: c.name_el, price: c.price, quantity: c.quantity })),
-    );
+    // The shop looks up names and prices itself; the browser only sends product ids and quantities.
+    const { data: orderId, error } = await supabase.rpc("place_cash_order", {
+      p_items: cart.map((c) => ({ id: c.id, quantity: c.quantity })),
+      p_shipping: { full_name: form.full_name, phone: form.phone, address: form.address, city: form.city, postal_code: form.postal_code, notes: form.notes, delivery_method: form.delivery_method },
+    });
     setBusy(false);
-    if (e2) return void toast.error(e2.message);
+    if (error || !orderId) return void toast.error(t("Η παραγγελία δεν επιβεβαιώθηκε. Δοκιμάστε ξανά.", "Order could not be confirmed. Please retry."));
     await supabase.from("profiles").update({ full_name: form.full_name, phone: form.phone, address: form.address, city: form.city, postal_code: form.postal_code }).eq("id", session.user.id);
     clearCart();
     toast.success(t("Η παραγγελία καταχωρήθηκε!", "Order placed!"));

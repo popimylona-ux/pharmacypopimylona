@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { uploadProductImage, resolveProductImage } from "@/lib/product-images";
+import { uploadProductImage, resolveProductImage, resolveProductImages } from "@/lib/product-images";
 
-const { upload, createSignedUrl } = vi.hoisted(() => ({ upload: vi.fn(), createSignedUrl: vi.fn() }));
+const { upload, createSignedUrl, sign } = vi.hoisted(() => ({ upload: vi.fn(), createSignedUrl: vi.fn(), sign: vi.fn() }));
+vi.mock("@/lib/product-images.functions", () => ({ signProductImages: sign }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { storage: { from: () => ({ upload, createSignedUrl }) } } }));
 
 beforeEach(() => { vi.clearAllMocks(); });
@@ -14,14 +15,20 @@ describe("product photo files", () => {
     expect(reference).toMatch(/^product-image:.+\.png$/);
     expect(upload).toHaveBeenCalledWith(reference.replace("product-image:", ""), file, { contentType: "image/png", upsert: false });
   });
-  it("resolves stored photos for catalog visitors", async () => {
-    createSignedUrl.mockResolvedValue({ data: { signedUrl: "https://example.test/photo.png" }, error: null });
-    expect(await resolveProductImage("product-image:photo.png")).toBe("https://example.test/photo.png");
-    expect(createSignedUrl).toHaveBeenCalledWith("photo.png", 3600);
+  it("shows stored photos through shop-issued links, never by reading storage from the browser", async () => {
+    sign.mockResolvedValue({ urls: { "photo.png": "/storage/v1/object/sign/product-images/photo.png?token=t" } });
+    const url = await resolveProductImage("product-image:photo.png");
+    expect(url).toMatch(/\/storage\/v1\/object\/sign\/product-images\/photo\.png\?token=t$/);
+    expect(sign).toHaveBeenCalledWith({ data: { paths: ["photo.png"] } });
+    expect(createSignedUrl).not.toHaveBeenCalled();
+  });
+  it("hides a stored photo the shop does not issue a link for", async () => {
+    sign.mockResolvedValue({ urls: {} });
+    expect(await resolveProductImages(["product-image:other.png", null])).toEqual([null, null]);
   });
   it("keeps existing product image URLs", async () => {
     expect(await resolveProductImage("https://example.test/original.png")).toBe("https://example.test/original.png");
-    expect(createSignedUrl).not.toHaveBeenCalled();
+    expect(sign).not.toHaveBeenCalled();
   });
   it("does not upload when storage rejects access", async () => {
     upload.mockResolvedValue({ error: new Error("Access denied") });

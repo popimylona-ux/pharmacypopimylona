@@ -391,6 +391,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      place_cash_order: {
+        Args: { p_items: Json; p_shipping: Json }
+        Returns: string
+      }
       update_my_order_address: {
         Args: {
           _address: string

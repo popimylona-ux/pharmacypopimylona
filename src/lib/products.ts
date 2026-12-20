@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { resolveProductImage } from "@/lib/product-images";
+import { resolveProductImages } from "@/lib/product-images";
 
 export type Product = {
   id: string; name: string; name_el: string; category: string; price: number;
@@ -9,8 +9,9 @@ export type Product = {
   image_source?: string | null;
 };
 
-async function withImage(product: Product): Promise<Product> {
-  return { ...product, image_source: product.image, image: await resolveProductImage(product.image) };
+async function withImages(products: Product[]): Promise<Product[]> {
+  const images = await resolveProductImages(products.map((p) => p.image));
+  return products.map((product, i) => ({ ...product, image_source: product.image, image: images[i] ?? null }));
 }
 
 export const productsQuery = queryOptions({
@@ -20,7 +21,7 @@ export const productsQuery = queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase.from("products").select("*").order("created_at");
     if (error) throw error;
-    return Promise.all((data as Product[]).map(withImage));
+    return withImages(data as Product[]);
   },
 });
 
@@ -31,6 +32,6 @@ export const productQuery = (id: string) =>
     queryFn: async () => {
       const { data, error } = await supabase.from("products").select("*").eq("id", id).maybeSingle();
       if (error) throw error;
-      return data ? withImage(data as Product) : null;
+      return data ? (await withImages([data as Product]))[0] ?? null : null;
     },
   });
