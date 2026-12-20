@@ -12,6 +12,9 @@ import { TURNSTILE_SITE_KEY } from "@/lib/captcha";
 
 const AuthCaptcha = lazy(() => import("@/components/AuthCaptcha"));
 
+// Shown per form in the Turnstile analytics; letters, digits, _ and - only.
+const CAPTCHA_ACTIONS = { in: "login", up: "signup", link: "email_link", forgot: "password_reset" } as const;
+
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
@@ -114,7 +117,7 @@ function AuthPage() {
         {(mode === "in" || mode === "up") && <div><Label htmlFor="auth-password">{t("Κωδικός", "Password")}</Label><Input id="auth-password" type="password" autoComplete={mode === "up" ? "new-password" : "current-password"} minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>}
         {captchaEnabled && <ClientOnly fallback={<p role="status">{t("Φόρτωση ελέγχου ασφαλείας…", "Loading security check…")}</p>}>
           <Suspense fallback={<p role="status">{t("Φόρτωση ελέγχου ασφαλείας…", "Loading security check…")}</p>}>
-            <AuthCaptcha key={`${mode}-${captchaAttempt}`} siteKey={TURNSTILE_SITE_KEY} onToken={setCaptchaToken} t={t} />
+            <AuthCaptcha key={`${mode}-${captchaAttempt}`} siteKey={TURNSTILE_SITE_KEY} action={CAPTCHA_ACTIONS[mode]} onToken={setCaptchaToken} t={t} />
           </Suspense>
         </ClientOnly>}
         <Button type="submit" disabled={busy || (captchaEnabled && !captchaToken)}>{busy ? t("Παρακαλώ περιμένετε…", "Please wait…") : mode === "up" ? t("Εγγραφή", "Sign up") : mode === "forgot" || mode === "link" ? t("Αποστολή συνδέσμου", "Send link") : t("Σύνδεση", "Sign in")}</Button>
