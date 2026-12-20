@@ -1,3 +1,7 @@
+# CAPTCHA
+- [x] Prepare Turnstile checks and token forwarding for email sign-in, registration, password reset and email links.
+- [ ] Activate and test real CAPTCHA (waiting on public Turnstile site key, then publish and matching secret in Users → Settings → Advanced → CAPTCHA).
+
 # Browser-tab icon
 - [x] Expand the pharmacy mark to fill 100% of the image while preserving transparency.
 
