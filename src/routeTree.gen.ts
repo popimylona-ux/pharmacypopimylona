@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as GuestOrderRouteImport } from './routes/guest-order'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedOrdersRouteImport } from './routes/_authenticated/orders'
@@ -52,6 +53,11 @@ const GuestOrderRoute = GuestOrderRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/guest-order': typeof GuestOrderRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/orders': typeof AuthenticatedOrdersRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/guest-order': typeof GuestOrderRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/orders': typeof AuthenticatedOrdersRoute
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/guest-order': typeof GuestOrderRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/orders': typeof AuthenticatedOrdersRoute
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/guest-order'
     | '/reset-password'
+    | '/terms'
     | '/account'
     | '/admin'
     | '/orders'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/guest-order'
     | '/reset-password'
+    | '/terms'
     | '/account'
     | '/admin'
     | '/orders'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/cart'
     | '/guest-order'
     | '/reset-password'
+    | '/terms'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/orders'
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   GuestOrderRoute: typeof GuestOrderRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  TermsRoute: typeof TermsRoute
   PaymentFailureRoute: typeof PaymentFailureRoute
   PaymentSuccessRoute: typeof PaymentSuccessRoute
   ProductIdRoute: typeof ProductIdRoute
@@ -260,6 +273,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   GuestOrderRoute: GuestOrderRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  TermsRoute: TermsRoute,
   PaymentFailureRoute: PaymentFailureRoute,
   PaymentSuccessRoute: PaymentSuccessRoute,
   ProductIdRoute: ProductIdRoute,
