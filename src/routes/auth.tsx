@@ -1,5 +1,5 @@
-import { ClientOnly, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,13 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useApp } from "@/lib/app-state";
-import { TURNSTILE_SITE_KEY } from "@/lib/captcha";
-
-const AuthCaptcha = lazy(() => import("@/components/AuthCaptcha"));
-
-// Shown per form in the Turnstile analytics; letters, digits, _ and - only.
-const CAPTCHA_ACTIONS = { in: "login", up: "signup", link: "email_link", forgot: "password_reset" } as const;
-
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
@@ -38,38 +31,23 @@ function AuthPage() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [captchaToken, setCaptchaToken] = useState("");
-  const [captchaAttempt, setCaptchaAttempt] = useState(0);
-  const captchaEnabled = Boolean(TURNSTILE_SITE_KEY);
-
-  function resetCaptcha() {
-    setCaptchaToken("");
-    setCaptchaAttempt((attempt) => attempt + 1);
-  }
-
   function changeMode(next: typeof mode) {
     setMode(next);
     setSent(false);
     setPassword("");
-    resetCaptcha();
   }
 
   useEffect(() => { if (session) navigate({ to: "/account" }); }, [session, navigate]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (captchaEnabled && !captchaToken) {
-      toast.error(t("Ολοκληρώστε τον έλεγχο ασφαλείας.", "Complete the security check."));
-      return;
-    }
-    const captchaOptions = captchaEnabled ? { captchaToken } : {};
     setBusy(true);
     try {
       if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password, ...(captchaEnabled ? { options: captchaOptions } : {}) });
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       } else if (mode === "up") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name }, ...captchaOptions } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name } } });
         if (error) throw error;
         if (data.user && data.user.identities?.length === 0) {
           toast.error(t("Υπάρχει ήδη λογαριασμός με αυτό το email. Συνδεθείτε (π.χ. με Google) ή πατήστε «Ξέχασα τον κωδικό».", "An account with this email already exists. Sign in (e.g. with Google) or use 'Forgot password'."), { duration: 10000 });
@@ -79,12 +57,12 @@ function AuthPage() {
       } else if (mode === "link") {
         const { error } = await supabase.auth.signInWithOtp({
           email: email.trim(),
-          options: { emailRedirectTo: `${window.location.origin}/auth`, shouldCreateUser: false, ...captchaOptions },
+          options: { emailRedirectTo: `${window.location.origin}/auth`, shouldCreateUser: false },
         });
         if (error) throw error;
         setSent(true);
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password`, ...captchaOptions });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
         if (error) throw error;
         toast.success(t("Σας στείλαμε σύνδεσμο επαναφοράς.", "Reset link sent."));
       }
@@ -92,7 +70,6 @@ function AuthPage() {
       toast.error((err as Error).message);
     } finally {
       setBusy(false);
-      resetCaptcha();
     }
   }
 
@@ -115,12 +92,7 @@ function AuthPage() {
         {mode === "up" && <div><Label htmlFor="auth-name">{t("Ονοματεπώνυμο", "Full name")}</Label><Input id="auth-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required /></div>}
         <div><Label htmlFor="auth-email">Email</Label><Input id="auth-email" type="email" autoComplete="email" value={email} onChange={(e) => { setEmail(e.target.value); setSent(false); }} required /></div>
         {(mode === "in" || mode === "up") && <div><Label htmlFor="auth-password">{t("Κωδικός", "Password")}</Label><Input id="auth-password" type="password" autoComplete={mode === "up" ? "new-password" : "current-password"} minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required /></div>}
-        {captchaEnabled && <ClientOnly fallback={<p role="status">{t("Φόρτωση ελέγχου ασφαλείας…", "Loading security check…")}</p>}>
-          <Suspense fallback={<p role="status">{t("Φόρτωση ελέγχου ασφαλείας…", "Loading security check…")}</p>}>
-            <AuthCaptcha key={`${mode}-${captchaAttempt}`} siteKey={TURNSTILE_SITE_KEY} action={CAPTCHA_ACTIONS[mode]} onToken={setCaptchaToken} t={t} />
-          </Suspense>
-        </ClientOnly>}
-        <Button type="submit" disabled={busy || (captchaEnabled && !captchaToken)}>{busy ? t("Παρακαλώ περιμένετε…", "Please wait…") : mode === "up" ? t("Εγγραφή", "Sign up") : mode === "forgot" || mode === "link" ? t("Αποστολή συνδέσμου", "Send link") : t("Σύνδεση", "Sign in")}</Button>
+        <Button type="submit" disabled={busy}>{busy ? t("Παρακαλώ περιμένετε…", "Please wait…") : mode === "up" ? t("Εγγραφή", "Sign up") : mode === "forgot" || mode === "link" ? t("Αποστολή συνδέσμου", "Send link") : t("Σύνδεση", "Sign in")}</Button>
         {sent && <p role="status" className="text-sm text-muted-foreground">{t("Αν υπάρχει λογαριασμός με αυτό το email, θα λάβετε σύνδεσμο σύνδεσης. Ελέγξτε και τα ανεπιθύμητα.", "If an account exists for this email, you’ll receive a sign-in link. Check your spam folder too.")}</p>}
       </form>
       {(mode === "in" || mode === "up") && <div className="mt-4 flex flex-col gap-2">

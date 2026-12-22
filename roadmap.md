@@ -4,10 +4,10 @@
 - [x] Add owner's cancellation (allowed) and no-returns policy.
 - [ ] Finalise legal terms (waiting on owner-approved business details and delivery policy).
 
-# CAPTCHA
-- [x] Prepare Turnstile checks and token forwarding for email sign-in, registration, password reset and email links.
-- [x] Configure the owner-provided public Turnstile site key on account forms.
-- [ ] Activate and test real CAPTCHA enforcement (waiting on publish and matching secret in Users → Settings → Advanced → CAPTCHA; allow site domains in Turnstile).
+# CAPTCHA removal
+- [x] Remove Turnstile from all account forms and stop sending CAPTCHA tokens.
+- [x] Verify all four account forms without CAPTCHA in the preview; all 60 automated tests pass.
+- [ ] Disable hosted CAPTCHA enforcement if enabled (owner action in Users → Settings → Advanced → CAPTCHA; no agent tool available).
 
 # Browser-tab icon
 - [x] Expand the pharmacy mark to fill 100% of the image while preserving transparency.
