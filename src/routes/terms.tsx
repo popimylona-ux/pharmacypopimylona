@@ -6,10 +6,9 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Όροι και Προϋποθέσεις | Pharmacy Popi Mylona" },
-      { name: "description", content: "Draft terms for using the Pharmacy Popi Mylona online shop, ordering products and contacting the pharmacy." },
-      { name: "robots", content: "noindex" },
+      { name: "description", content: "Terms for using the Pharmacy Popi Mylona online shop, ordering products and contacting the pharmacy." },
       { property: "og:title", content: "Terms and Conditions | Pharmacy Popi Mylona" },
-      { property: "og:description", content: "Information about using the pharmacy website and placing orders. Draft for review." },
+      { property: "og:description", content: "Information about using the pharmacy website and placing orders." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -38,7 +37,7 @@ function Terms() {
     },
     {
       title: t("5. Διαθεσιμότητα και παράδοση", "5. Availability and delivery"),
-      text: t("Ελέγξτε τις διαθέσιμες επιλογές παραλαβής ή παράδοσης και τυχόν χρεώσεις στο ταμείο. Για επιβεβαίωση διαθεσιμότητας, χρόνου παράδοσης ή αλλαγή στοιχείων, επικοινωνήστε με το φαρμακείο. Δεν παρέχεται εγγύηση συγκεκριμένου χρόνου παράδοσης σε αυτό το προσχέδιο.", "Review the available collection or delivery options and any charges at checkout. Contact the pharmacy to confirm availability, delivery timing or changes to your details. This draft does not promise a specific delivery time."),
+      text: t("Ελέγξτε τις διαθέσιμες επιλογές παραλαβής ή παράδοσης και τυχόν χρεώσεις στο ταμείο. Για επιβεβαίωση διαθεσιμότητας, χρόνου παράδοσης ή αλλαγή στοιχείων, επικοινωνήστε με το φαρμακείο.", "Review the available collection or delivery options and any charges at checkout. Contact the pharmacy to confirm availability, delivery timing or changes to your details."),
     },
     {
       title: t("6. Ακυρώσεις και επιστροφές", "6. Cancellations and returns"),
@@ -46,7 +45,7 @@ function Terms() {
     },
     {
       title: t("7. Αναθεωρήσεις των όρων", "7. Revisions to these terms"),
-      text: t("Αυτό το κείμενο είναι προσχέδιο προς έλεγχο, όχι οριστικοποιημένοι όροι πώλησης. Τα πλήρη νομικά στοιχεία της επιχείρησης, η πολιτική παράδοσης και οι τελικοί όροι πρέπει να επιβεβαιωθούν πριν αντικατασταθεί το προσχέδιο.", "This text is a draft for review, not finalised terms of sale. The business’s full legal details, delivery policy and final terms need confirmation before this draft is replaced."),
+      text: t("Μπορούμε να ενημερώνουμε αυτούς τους όρους κατά καιρούς. Η πιο πρόσφατη έκδοση δημοσιεύεται σε αυτή τη σελίδα με ενημερωμένη ημερομηνία.", "We may update these terms from time to time. The latest version is published on this page with an updated date."),
     },
   ];
 
@@ -54,10 +53,7 @@ function Terms() {
     <article lang={lang} className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       <Link to="/" className="text-sm text-primary underline underline-offset-4">{t("Επιστροφή στο κατάστημα", "Back to the shop")}</Link>
       <h1 className="mt-6 text-3xl font-semibold sm:text-4xl">{t("Όροι και Προϋποθέσεις", "Terms and Conditions")}</h1>
-      <p className="mt-3 text-muted-foreground">{t("Φαρμακείο Πόπη Μυλωνά · Προσχέδιο 22 Δεκεμβρίου 2026", "Pharmacy Popi Mylona · Draft dated 22 December 2026")}</p>
-      <div className="mt-6 rounded-xl border bg-secondary p-5 text-sm leading-7">
-        {t("Προσχέδιο προς έγκριση από το φαρμακείο και νομικό έλεγχο. Η πολιτική παράδοσης δεν έχει οριστικοποιηθεί εδώ.", "Draft for pharmacy approval and legal review. The delivery policy has not been finalised here.")}
-      </div>
+      <p className="mt-3 text-muted-foreground">{t("Φαρμακείο Πόπη Μυλωνά · Τελευταία ενημέρωση 22 Δεκεμβρίου 2026", "Pharmacy Popi Mylona · Last updated 22 December 2026")}</p>
       <div className="mt-10 space-y-8">
         {sections.map((section) => (
           <section key={section.title}>
