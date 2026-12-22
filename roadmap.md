@@ -1,3 +1,8 @@
+# Terms and Conditions
+- [x] Add a bilingual draft terms page and a footer link.
+- [x] Verify footer navigation, language switching and phone layout.
+- [ ] Finalise legal terms (waiting on owner-approved business details and delivery, cancellation and returns policies).
+
 # CAPTCHA
 - [x] Prepare Turnstile checks and token forwarding for email sign-in, registration, password reset and email links.
 - [x] Configure the owner-provided public Turnstile site key on account forms.

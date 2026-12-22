@@ -1,4 +1,5 @@
 import { Mail, Phone } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { useApp } from "@/lib/app-state";
 import {
   PHARMACY_EMAIL,
@@ -25,6 +26,9 @@ export function SiteFooter() {
             <span>{PHARMACY_EMAIL}</span>
           </a>
         </div>
+        <Link to="/terms" className="underline underline-offset-4 transition-colors hover:text-primary">
+          {t("Όροι και Προϋποθέσεις", "Terms and Conditions")}
+        </Link>
         <div>
           {t("Είμαστε στη διάθεσή σας", "We are at your service")} · © {new Date().getFullYear()}
         </div>
