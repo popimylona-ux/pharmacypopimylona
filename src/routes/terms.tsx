@@ -41,12 +41,12 @@ function Terms() {
       text: t("Ελέγξτε τις διαθέσιμες επιλογές παραλαβής ή παράδοσης και τυχόν χρεώσεις στο ταμείο. Για επιβεβαίωση διαθεσιμότητας, χρόνου παράδοσης ή αλλαγή στοιχείων, επικοινωνήστε με το φαρμακείο. Δεν παρέχεται εγγύηση συγκεκριμένου χρόνου παράδοσης σε αυτό το προσχέδιο.", "Review the available collection or delivery options and any charges at checkout. Contact the pharmacy to confirm availability, delivery timing or changes to your details. This draft does not promise a specific delivery time."),
     },
     {
-      title: t("6. Ακυρώσεις, επιστροφές και προβλήματα", "6. Cancellations, returns and problems"),
-      text: t("Για ακύρωση, επιστροφή, ελαττωματικό προϊόν ή λάθος παραγγελία, επικοινωνήστε με το φαρμακείο αναφέροντας τον αριθμό παραγγελίας και το πρόβλημα. Μην στέλνετε προϊόντα πριν λάβετε οδηγίες επιστροφής. Το προσχέδιο δεν ορίζει προθεσμίες, εξαιρέσεις επιστροφής ή χρεώσεις· αυτά χρειάζονται επιβεβαίωση από το φαρμακείο και νομικό έλεγχο. Δεν αποσκοπεί στον περιορισμό υποχρεωτικών δικαιωμάτων καταναλωτών.", "For a cancellation, return, faulty product or incorrect order, contact the pharmacy with your order reference and a description of the issue. Obtain return instructions before sending products back. This draft does not set deadlines, return exclusions or charges; these require pharmacy confirmation and legal review. It is not intended to restrict mandatory consumer rights."),
+      title: t("6. Ακυρώσεις και επιστροφές", "6. Cancellations and returns"),
+      text: t("Ακυρώσεις: μπορείτε να ακυρώσετε την παραγγελία σας επικοινωνώντας με το φαρμακείο, αναφέροντας τον αριθμό παραγγελίας, πριν αυτή αποσταλεί ή παραληφθεί. Αν έχετε ήδη πληρώσει, το ποσό επιστρέφεται με τον ίδιο τρόπο πληρωμής. Επιστροφές: δεν δεχόμαστε επιστροφές προϊόντων. Αν λάβετε ελαττωματικό ή λάθος προϊόν, επικοινωνήστε μαζί μας με τον αριθμό παραγγελίας και θα το διορθώσουμε. Ο όρος αυτός δεν περιορίζει τα υποχρεωτικά δικαιώματα που σας παρέχει ο νόμος.", "Cancellations: you can cancel your order by contacting the pharmacy with your order reference before it is dispatched or collected. If you have already paid, the amount is refunded using the same payment method. Returns: we do not accept product returns. If you receive a faulty or incorrect product, contact us with your order reference and we will put it right. This does not limit any mandatory rights the law gives you."),
     },
     {
       title: t("7. Αναθεωρήσεις των όρων", "7. Revisions to these terms"),
-      text: t("Αυτό το κείμενο είναι προσχέδιο προς έλεγχο, όχι οριστικοποιημένοι όροι πώλησης. Τα πλήρη νομικά στοιχεία της επιχείρησης, η πολιτική επιστροφών και οι τελικοί όροι πρέπει να επιβεβαιωθούν πριν αντικατασταθεί το προσχέδιο.", "This text is a draft for review, not finalised terms of sale. The business’s full legal details, returns policy and final terms need confirmation before this draft is replaced."),
+      text: t("Αυτό το κείμενο είναι προσχέδιο προς έλεγχο, όχι οριστικοποιημένοι όροι πώλησης. Τα πλήρη νομικά στοιχεία της επιχείρησης, η πολιτική παράδοσης και οι τελικοί όροι πρέπει να επιβεβαιωθούν πριν αντικατασταθεί το προσχέδιο.", "This text is a draft for review, not finalised terms of sale. The business’s full legal details, delivery policy and final terms need confirmation before this draft is replaced."),
     },
   ];
 
@@ -56,7 +56,7 @@ function Terms() {
       <h1 className="mt-6 text-3xl font-semibold sm:text-4xl">{t("Όροι και Προϋποθέσεις", "Terms and Conditions")}</h1>
       <p className="mt-3 text-muted-foreground">{t("Φαρμακείο Πόπη Μυλωνά · Προσχέδιο 22 Δεκεμβρίου 2026", "Pharmacy Popi Mylona · Draft dated 22 December 2026")}</p>
       <div className="mt-6 rounded-xl border bg-secondary p-5 text-sm leading-7">
-        {t("Προσχέδιο προς έγκριση από το φαρμακείο και νομικό έλεγχο. Οι πολιτικές παράδοσης, ακύρωσης και επιστροφών δεν έχουν οριστικοποιηθεί εδώ.", "Draft for pharmacy approval and legal review. Delivery, cancellation and returns policies have not been finalised here.")}
+        {t("Προσχέδιο προς έγκριση από το φαρμακείο και νομικό έλεγχο. Η πολιτική παράδοσης δεν έχει οριστικοποιηθεί εδώ.", "Draft for pharmacy approval and legal review. The delivery policy has not been finalised here.")}
       </div>
       <div className="mt-10 space-y-8">
         {sections.map((section) => (
